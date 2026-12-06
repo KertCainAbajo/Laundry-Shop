@@ -1,0 +1,29 @@
+import type { LatLng } from "@/types";
+
+/**
+ * Map style. Swap this one constant to use another free style, e.g.
+ * "https://tiles.openfreemap.org/styles/bright" or "https://tiles.openfreemap.org/styles/positron".
+ */
+export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+
+/** Shown when location is denied/unavailable. Placeholder: Sampaloc (U-Belt), Manila. Keep in sync with supabase/seed.sql. */
+export const DEFAULT_CENTER: LatLng = { lat: 14.6042, lng: 120.988 };
+
+/** ~1 km across on a phone. */
+export const DEFAULT_ZOOM = 15;
+export const DEFAULT_RADIUS_M = 1000;
+
+export const TIME_ZONE = "Asia/Manila";
+
+/** Live navigation thresholds (PLAN.md 3c). */
+export const OFF_ROUTE_THRESHOLD_M = 50;
+export const ARRIVAL_THRESHOLD_M = 30;
+export const REROUTE_MIN_INTERVAL_MS = 30_000;
+
+/** Attribution text that must stay visible. */
+export const MAP_ATTRIBUTION =
+  '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
+export const ORS_ATTRIBUTION =
+  '© <a href="https://openrouteservice.org/" target="_blank" rel="noopener">openrouteservice.org</a>';
+export const OSRM_ATTRIBUTION =
+  'Routing © <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS OSRM</a>';

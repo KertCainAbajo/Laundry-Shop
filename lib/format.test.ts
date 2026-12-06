@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { formatDistance, formatDuration, formatPeso, formatPrice, formatTime12 } from "./format";
+
+describe("formatDistance", () => {
+  it("shows metres under 1 km", () => {
+    expect(formatDistance(0)).toBe("0 m");
+    expect(formatDistance(47)).toBe("45 m");
+    expect(formatDistance(348)).toBe("350 m");
+    expect(formatDistance(994)).toBe("990 m");
+  });
+  it("rounds 995–999 m up to 1 km", () => {
+    expect(formatDistance(998)).toBe("1 km");
+  });
+  it("shows km with one decimal under 10 km", () => {
+    expect(formatDistance(1000)).toBe("1 km");
+    expect(formatDistance(1200)).toBe("1.2 km");
+    expect(formatDistance(1249)).toBe("1.2 km");
+    expect(formatDistance(9940)).toBe("9.9 km");
+  });
+  it("shows whole km from 10 km", () => {
+    expect(formatDistance(12_400)).toBe("12 km");
+  });
+  it("handles bad input", () => {
+    expect(formatDistance(NaN)).toBe("—");
+    expect(formatDistance(-5)).toBe("—");
+  });
+});
+
+describe("formatDuration", () => {
+  it("shows at least 1 min", () => {
+    expect(formatDuration(0)).toBe("1 min");
+    expect(formatDuration(20)).toBe("1 min");
+  });
+  it("rounds up to whole minutes", () => {
+    expect(formatDuration(61)).toBe("2 min");
+    expect(formatDuration(480)).toBe("8 min");
+  });
+  it("shows hours", () => {
+    expect(formatDuration(3600)).toBe("1 hr");
+    expect(formatDuration(3900)).toBe("1 hr 5 min");
+  });
+  it("handles bad input", () => {
+    expect(formatDuration(Infinity)).toBe("—");
+  });
+});
+
+describe("prices and times", () => {
+  it("formats pesos", () => {
+    expect(formatPeso(25)).toBe("₱25");
+    expect(formatPeso(25.5)).toBe("₱25.50");
+    expect(formatPeso(1200)).toBe("₱1,200");
+    expect(formatPrice(25, "kg")).toBe("₱25/kg");
+  });
+  it("formats 12-hour time", () => {
+    expect(formatTime12("21:00")).toBe("9 PM");
+    expect(formatTime12("07:30:00")).toBe("7:30 AM");
+    expect(formatTime12("00:00")).toBe("12 AM");
+    expect(formatTime12("12:00")).toBe("12 PM");
+  });
+});
