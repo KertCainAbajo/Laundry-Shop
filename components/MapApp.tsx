@@ -204,9 +204,9 @@ export function MapApp() {
       setPanelView("list");
       setSheetSnap("half");
       setDirections({ shopId: shop.id, mode: directions?.shopId === shop.id ? mode : "walk" });
-      if (!userPos) flashNotice(NO_ORIGIN.message);
+      if (!userPos && geoSettled) flashNotice(NO_ORIGIN.message);
     },
-    [directions?.shopId, flashNotice, mode, setDirections, userPos],
+    [directions?.shopId, flashNotice, geoSettled, mode, setDirections, userPos],
   );
 
   const closeDirections = useCallback(() => {
@@ -267,8 +267,7 @@ export function MapApp() {
     if (userPos) flyTo(userPos, Math.max(DEFAULT_ZOOM, mapRef.current?.getZoom() ?? 0));
     setSearchCenter(null);
     setPannedCenter(null);
-    if (!geo.position) geo.request();
-    else geo.request(); // refresh the fix
+    geo.request(); // ask again if denied, or refresh the fix
   };
 
   const nearestOpen = () => {
@@ -299,7 +298,8 @@ export function MapApp() {
   const activeFilterCount = countActiveFilters(filters) + (filters.q ? 1 : 0);
   const nextRadius = RADIUS_OPTIONS.find((r) => r > filters.radius) ?? null;
   const moreCount = (filters.maxPerKg != null ? 1 : 0) + (filters.dropoff ? 1 : 0) + (filters.dryClean ? 1 : 0);
-  const routeError = !origin ? NO_ORIGIN : (route.error ?? dirShopQuery.error ?? null);
+  // While we're still finding the user's location, show "loading", not "turn on location".
+  const routeError = !origin ? (geoSettled ? NO_ORIGIN : null) : (route.error ?? dirShopQuery.error ?? null);
   const straightLineM = origin && dirShop ? haversine(origin, dirShop) : null;
   const fallbackLine = !routeData && route.isError && origin && dirShop ? [latLngToTuple(origin), latLngToTuple(dirShop)] : null;
   const extraAttribution =
@@ -361,7 +361,7 @@ export function MapApp() {
       mode={mode}
       onModeChange={(m) => setDirections({ shopId: dirShop.id, mode: m })}
       route={routeData}
-      loading={route.isFetching}
+      loading={route.isFetching || (!origin && !geoSettled)}
       error={routeError}
       straightLineM={straightLineM}
       activeStepIndex={nav?.progress?.nextStepIndex}
@@ -458,7 +458,7 @@ export function MapApp() {
   );
 
   const devTools = live && (
-    <div className="pointer-events-none absolute top-28 right-3 z-20 w-44">
+    <div className="pointer-events-none absolute top-52 right-3 z-20 w-44">
       <DevSimControls
         simulate={simulate}
         onSimulateChange={setSimulate}
@@ -519,6 +519,8 @@ export function MapApp() {
 
   // ---- Phone ----------------------------------------------------------------------------
   const showPreview = !directions && !live && selectedShop && panelView === "list";
+  // Phone stacking, top to bottom: search + chips → attribution (must stay visible) → banners.
+  const attribTop = live ? 150 : directions ? 8 : 118;
   const sheetTitle = directions
     ? "Directions"
     : panelView === "details" && selectedShop
@@ -530,7 +532,7 @@ export function MapApp() {
   return (
     <main
       className="relative h-dvh w-full overflow-hidden"
-      style={{ ["--attrib-top" as string]: live ? "150px" : directions ? "12px" : "122px" }}
+      style={{ ["--attrib-top" as string]: `${attribTop}px` }}
     >
       <h1 className="sr-only">Laundry Shop Finder map</h1>
       {map}
@@ -543,7 +545,7 @@ export function MapApp() {
       {!live && (
         <div
           className="pointer-events-none absolute inset-x-0 z-10 flex flex-col gap-2 px-3"
-          style={{ top: directions ? 12 : 126 }}
+          style={{ top: attribTop + 44 }}
         >
           {banners}
         </div>

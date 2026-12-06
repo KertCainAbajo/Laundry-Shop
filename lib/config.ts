@@ -20,9 +20,12 @@ export const OFF_ROUTE_THRESHOLD_M = 50;
 export const ARRIVAL_THRESHOLD_M = 30;
 export const REROUTE_MIN_INTERVAL_MS = 30_000;
 
-/** Attribution text that must stay visible. */
+/**
+ * Attribution that must stay visible. The OpenFreeMap tile source already adds
+ * "OpenFreeMap © OpenMapTiles Data from OpenStreetMap"; we add the OSM credit line.
+ */
 export const MAP_ATTRIBUTION =
-  '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
+  '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
 export const ORS_ATTRIBUTION =
   '© <a href="https://openrouteservice.org/" target="_blank" rel="noopener">openrouteservice.org</a>';
 export const OSRM_ATTRIBUTION =

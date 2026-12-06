@@ -42,12 +42,14 @@ export async function addPinImages(map: MaplibreMap): Promise<void> {
 
 /**
  * Hide the base style's own POI icons/labels (shops, cafés…) so laundry pins stand out.
- * OpenFreeMap styles use the OpenMapTiles schema, where these come from the "poi" source-layer.
+ * OpenFreeMap styles use the OpenMapTiles schema, where these come from the "poi" source-layer
+ * (liberty: poi_r1, poi_r7, poi_r20). Transit stops (poi_transit) stay visible — useful for directions.
  */
 export function hideBasemapPois(map: MaplibreMap): void {
   for (const layer of map.getStyle().layers ?? []) {
     const sourceLayer = (layer as { "source-layer"?: string })["source-layer"];
-    if (layer.type === "symbol" && (sourceLayer === "poi" || /^poi/i.test(layer.id))) {
+    const isPoi = sourceLayer === "poi" || /^poi/i.test(layer.id);
+    if (layer.type === "symbol" && isPoi && !/transit/i.test(layer.id)) {
       map.setLayoutProperty(layer.id, "visibility", "none");
     }
   }
