@@ -34,3 +34,14 @@ describe("directions in the URL", () => {
     expect(directionsHref("s 1")).toBe("/?directions=s%201&mode=walk");
   });
 });
+
+describe("at= search point", async () => {
+  const { parseAt, atHref } = await import("./url-state");
+  it("round-trips", () => {
+    expect(parseAt(new URLSearchParams(atHref({ lat: 14.6042, lng: 120.988 }).slice(2)))).toEqual({ lat: 14.6042, lng: 120.988 });
+  });
+  it("rejects junk", () => {
+    expect(parseAt(new URLSearchParams("at=foo"))).toBeNull();
+    expect(parseAt(new URLSearchParams("at=95,10"))).toBeNull();
+  });
+});

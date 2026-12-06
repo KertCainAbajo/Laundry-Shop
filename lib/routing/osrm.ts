@@ -14,7 +14,7 @@ interface OsrmStep {
   distance: number;
   duration: number;
   name: string;
-  maneuver: { type: string; modifier?: string; location: [number, number] };
+  maneuver: { type: string; modifier?: string; location: [number, number]; bearing_after?: number };
 }
 
 export interface OsrmResponse {
@@ -34,7 +34,7 @@ function osrmInstruction(s: OsrmStep): string {
   const on = s.name ? ` on ${s.name}` : "";
   switch (type) {
     case "depart":
-      return `Head ${modifier ?? "out"}${on}`;
+      return `Head ${s.maneuver.bearing_after != null ? compass(s.maneuver.bearing_after) : "out"}${on}`;
     case "arrive":
       return "Arrive at your destination";
     case "roundabout":
@@ -48,6 +48,11 @@ function osrmInstruction(s: OsrmStep): string {
       if (modifier === "uturn") return `Make a U-turn${onto}`;
       return `Turn ${modifier ?? ""}${onto}`.replace(/\s+/g, " ").trim();
   }
+}
+
+const COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+function compass(bearing: number): string {
+  return COMPASS[Math.round((((bearing % 360) + 360) % 360) / 45) % 8];
 }
 
 function nearestIndex(coords: LngLatTuple[], p: [number, number], from: number): number {

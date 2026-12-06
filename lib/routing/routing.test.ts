@@ -68,7 +68,7 @@ describe("mapOsrmResponse", () => {
         legs: [
           {
             steps: [
-              { distance: 430, duration: 310, name: "Dapitan Street", maneuver: { type: "depart", modifier: "east", location: [120.98, 14.6] } },
+              { distance: 430, duration: 310, name: "Dapitan Street", maneuver: { type: "depart", modifier: "left", bearing_after: 88, location: [120.98, 14.6] } },
               { distance: 330, duration: 235, name: "P. Noval Street", maneuver: { type: "turn", modifier: "left", location: [120.984, 14.6] } },
               { distance: 0, duration: 0, name: "", maneuver: { type: "arrive", location: [120.984, 14.603] } },
             ],

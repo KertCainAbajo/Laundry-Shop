@@ -7,7 +7,8 @@ import type { MapRef } from "react-map-gl/maplibre";
 import { RADIUS_OPTIONS, type LatLng, type RouteStep, type Shop, type TravelMode, type UserPosition } from "@/types";
 import { DEFAULT_CENTER, DEFAULT_ZOOM, ORS_ATTRIBUTION, OSRM_ATTRIBUTION } from "@/lib/config";
 import { boundsOf, haversine, latLngToTuple } from "@/lib/geo";
-import { countActiveFilters, DEFAULT_FILTERS } from "@/lib/url-state";
+import { countActiveFilters, DEFAULT_FILTERS, parseAt } from "@/lib/url-state";
+import { useSearchParams } from "next/navigation";
 import { filterShops, nearestOpenShop, pinStatus } from "@/lib/shops";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
@@ -52,7 +53,10 @@ export function MapApp() {
 
   const [mapLoaded, setMapLoaded] = useState(false);
   const [manualLocation, setManualLocation] = useState<UserPosition | null>(null);
-  const [searchCenter, setSearchCenter] = useState<LatLng | null>(null);
+  const searchParams = useSearchParams();
+  // ?at=lat,lng (from a saved place) sets the initial search point.
+  const [initialAt] = useState(() => parseAt(searchParams));
+  const [searchCenter, setSearchCenter] = useState<LatLng | null>(initialAt);
   const [pannedCenter, setPannedCenter] = useState<LatLng | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -130,6 +134,11 @@ export function MapApp() {
 
   // ---- Camera ---------------------------------------------------------------------------
   const flewToUser = useRef(false);
+  useEffect(() => {
+    if (!mapLoaded || !initialAt) return;
+    flewToUser.current = true; // don't jump away from the saved place when GPS arrives
+    mapRef.current?.jumpTo({ center: [initialAt.lng, initialAt.lat], zoom: DEFAULT_ZOOM });
+  }, [mapLoaded, initialAt]);
   useEffect(() => {
     if (!mapLoaded || !geo.position || flewToUser.current || directions) return;
     flewToUser.current = true;

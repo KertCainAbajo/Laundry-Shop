@@ -88,3 +88,16 @@ export function countActiveFilters(f: ShopFilters): number {
 export function directionsHref(shopId: string, mode: TravelMode = "walk"): string {
   return `/?directions=${encodeURIComponent(shopId)}&mode=${mode}`;
 }
+
+/** "Search around here" point: ?at=lat,lng (used by saved places on /favorites). */
+export function parseAt(sp: Params): { lat: number; lng: number } | null {
+  const raw = sp.get("at");
+  if (!raw) return null;
+  const [lat, lng] = raw.split(",").map(Number);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat, lng };
+}
+
+export function atHref(p: { lat: number; lng: number }): string {
+  return `/?at=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+}
