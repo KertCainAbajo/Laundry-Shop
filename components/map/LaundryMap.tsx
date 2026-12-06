@@ -12,6 +12,7 @@ import Map, {
 } from "react-map-gl/maplibre";
 import type { LatLng, PinStatus, Shop, UserPosition } from "@/types";
 import { DEFAULT_ZOOM, MAP_ATTRIBUTION, MAP_STYLE_URL } from "@/lib/config";
+import { maplibregl } from "@/lib/maplibre";
 import { shopsToGeoJson } from "./geojson";
 import { addPinImages, hideBasemapPois } from "./pinImages";
 import { UserLocationDot } from "./UserLocationDot";
@@ -106,6 +107,7 @@ export function LaundryMap({
   return (
     <Map
       ref={ref}
+      mapLib={maplibregl}
       initialViewState={{ longitude: initialCenter.lng, latitude: initialCenter.lat, zoom: DEFAULT_ZOOM }}
       mapStyle={MAP_STYLE_URL}
       style={{ position: "absolute", inset: 0 }}
