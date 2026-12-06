@@ -132,3 +132,8 @@
 .maplibregl-ctrl-attrib {
   font-size: 11px;
 }
+
+/* Phone: keep the map attribution visible below the floating search bar + chips. */
+.maplibregl-ctrl-top-right {
+  top: var(--attrib-top, 0px);
+}

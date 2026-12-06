@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import type { LatLng, TravelMode } from "@/types";
+import type { LatLng, RouteResult, TravelMode } from "@/types";
 import { fetchRoute, RouteFetchError } from "@/lib/routes";
 
 /**
@@ -11,10 +11,13 @@ import { fetchRoute, RouteFetchError } from "@/lib/routes";
  */
 export function useRoute(params: { shopId: string; destination: LatLng; mode: TravelMode; origin: LatLng } | null) {
   const originKey = params ? `${params.origin.lat.toFixed(5)},${params.origin.lng.toFixed(5)}` : null;
-  return useQuery({
+  return useQuery<RouteResult, Error>({
     queryKey: ["route", params?.shopId, params?.mode, originKey],
     enabled: !!params,
     staleTime: 15 * 60_000,
+    // While re-routing to the same shop, keep showing the old line instead of nothing.
+    placeholderData: (prev, prevQuery) =>
+      prevQuery?.queryKey[1] === params?.shopId && prevQuery?.queryKey[2] === params?.mode ? prev : undefined,
     gcTime: 30 * 60_000,
     retry: (count, err) =>
       count < 1 && !(err instanceof RouteFetchError && err.code !== "upstream_error"),

@@ -120,3 +120,17 @@ describe("labels", () => {
     expect(formatDayHours(everyDay("07:00", "21:00", [3]), 3)).toBe("Closed");
   });
 });
+
+describe("arrivalWarning", async () => {
+  const { arrivalWarning } = await import("./arrival");
+  const hrs = everyDay("07:00", "21:00");
+  it("is null when open on arrival", () => {
+    expect(arrivalWarning(hrs, manila("2026-12-07T12:00:00"), 600)).toBeNull();
+  });
+  it("warns when the shop closes before arrival", () => {
+    expect(arrivalWarning(hrs, manila("2026-12-07T20:55:00"), 600)).toMatch(/^Closes at 9 PM — before you arrive/);
+  });
+  it("warns when closed on arrival", () => {
+    expect(arrivalWarning(hrs, manila("2026-12-07T22:00:00"), 600)).toBe("Closed when you arrive · Opens 7 AM.");
+  });
+});

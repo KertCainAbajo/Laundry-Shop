@@ -60,9 +60,12 @@ export function formatTime12(hhmm: string): string {
   return m === 0 ? `${h12} ${suffix}` : `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 
-/** Clock time of a Date in Manila, e.g. "3:45 PM". */
+/** Clock time of a Date in Manila, e.g. "3:45 PM", "9 PM". */
 export function formatClock(date: Date, timeZone = "Asia/Manila"): string {
-  return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone });
+  return date
+    .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone })
+    .replace(/ | /g, " ")
+    .replace(":00 ", " ");
 }
 
 /** "4.5" for ratings. */

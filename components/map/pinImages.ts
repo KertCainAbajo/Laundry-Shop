@@ -1,0 +1,54 @@
+import type { Map as MaplibreMap } from "maplibre-gl";
+import type { PinStatus } from "@/types";
+
+export const PIN_COLORS: Record<PinStatus, string> = {
+  open: "#16a34a", // green-600
+  closed: "#6b7280", // gray-500
+  busy: "#ea580c", // orange-600
+};
+
+/** Teardrop pin with a washing-machine glyph. 48×60 px drawn at pixelRatio 2 → 24×30 CSS px. */
+function pinSvg(color: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="60" viewBox="0 0 48 60">
+  <path d="M24 57.5C24 57.5 4.5 36.5 4.5 22a19.5 19.5 0 0 1 39 0C43.5 36.5 24 57.5 24 57.5Z" fill="${color}" stroke="#fff" stroke-width="3"/>
+  <rect x="13" y="10" width="22" height="24" rx="3.5" fill="#fff"/>
+  <line x1="13" y1="17.5" x2="35" y2="17.5" stroke="${color}" stroke-width="1.6"/>
+  <circle cx="17.3" cy="13.8" r="1.3" fill="${color}"/>
+  <circle cx="21.3" cy="13.8" r="1.3" fill="${color}"/>
+  <circle cx="24" cy="25.6" r="5.6" fill="none" stroke="${color}" stroke-width="2.4"/>
+</svg>`;
+}
+
+function loadSvg(svg: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image(48, 60);
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  });
+}
+
+/** Register pin-open / pin-closed / pin-busy on the map (idempotent). */
+export async function addPinImages(map: MaplibreMap): Promise<void> {
+  await Promise.all(
+    (Object.keys(PIN_COLORS) as PinStatus[]).map(async (status) => {
+      const name = `pin-${status}`;
+      if (map.hasImage(name)) return;
+      const img = await loadSvg(pinSvg(PIN_COLORS[status]));
+      if (!map.hasImage(name)) map.addImage(name, img, { pixelRatio: 2 });
+    }),
+  );
+}
+
+/**
+ * Hide the base style's own POI icons/labels (shops, cafés…) so laundry pins stand out.
+ * OpenFreeMap styles use the OpenMapTiles schema, where these come from the "poi" source-layer.
+ */
+export function hideBasemapPois(map: MaplibreMap): void {
+  for (const layer of map.getStyle().layers ?? []) {
+    const sourceLayer = (layer as { "source-layer"?: string })["source-layer"];
+    if (layer.type === "symbol" && (sourceLayer === "poi" || /^poi/i.test(layer.id))) {
+      map.setLayoutProperty(layer.id, "visibility", "none");
+    }
+  }
+}
