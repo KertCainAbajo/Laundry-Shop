@@ -30,3 +30,10 @@ export const ORS_ATTRIBUTION =
   '© <a href="https://openrouteservice.org/" target="_blank" rel="noopener">openrouteservice.org</a>';
 export const OSRM_ATTRIBUTION =
   'Routing © <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS OSRM</a>';
+
+/**
+ * Postgres schema holding this app's tables and functions. A separate schema lets the app
+ * share a Supabase project with another app. Must be listed in Supabase → Project Settings →
+ * Data API → Exposed schemas.
+ */
+export const DB_SCHEMA = "laundry";

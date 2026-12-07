@@ -3,6 +3,26 @@
  * from the browser, server components, and the future Expo app.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+// The client must be created with db.schema = DB_SCHEMA ("laundry"); see lib/supabase/.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped DB, custom schema
+type Client = SupabaseClient<any, any, any>;
+
+/** Turn PostgREST errors into messages a person can act on. */
+export function friendlyDbError(e: { code?: string; message: string }): Error {
+  if (e.code === "PGRST106" || /schema must be one of/i.test(e.message)) {
+    return new Error(
+      `The "laundry" schema isn't exposed yet. In Supabase: Project Settings → Data API → Exposed schemas → add "laundry", then save.`,
+    );
+  }
+  if (e.code === "PGRST202" || /could not find the function/i.test(e.message)) {
+    return new Error("Database functions are missing. Run the SQL files in supabase/migrations/ in the Supabase SQL Editor.");
+  }
+  if (e.code === "42501" || /permission denied/i.test(e.message)) {
+    return new Error("Permission denied. Re-run supabase/migrations/20261206000300_rls.sql (it grants read access).");
+  }
+  return new Error(e.message);
+}
 import type { Service, ServiceUnit, Shop, ShopHours } from "@/types";
 
 interface ShopRow {
@@ -63,21 +83,21 @@ export interface NearbyParams {
 }
 
 /** Verified shops within radiusM metres, nearest first. */
-export async function nearbyShops(client: SupabaseClient, p: NearbyParams): Promise<Shop[]> {
+export async function nearbyShops(client: Client, p: NearbyParams): Promise<Shop[]> {
   const { data, error } = await client.rpc("nearby_shops", {
     lat: p.lat,
     lng: p.lng,
     radius_m: Math.round(p.radiusM),
   });
-  if (error) throw new Error(error.message);
+  if (error) throw friendlyDbError(error);
   return ((data ?? []) as ShopRow[]).map(mapShopRow);
 }
 
 /** One shop by id, or null if missing/unverified. */
-export async function getShop(client: SupabaseClient, id: string): Promise<Shop | null> {
+export async function getShop(client: Client, id: string): Promise<Shop | null> {
   if (!isUuid(id)) return null;
   const { data, error } = await client.rpc("get_shop", { shop_id: id });
-  if (error) throw new Error(error.message);
+  if (error) throw friendlyDbError(error);
   const row = (data as ShopRow[] | null)?.[0];
   return row ? mapShopRow(row) : null;
 }

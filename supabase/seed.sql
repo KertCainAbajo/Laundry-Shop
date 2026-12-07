@@ -11,10 +11,10 @@ insert into seed_center values (14.6042, 120.9880);  -- placeholder: Sampaloc (U
 -- =====================================================================================
 
 -- Re-runnable: remove earlier sample rows (services/hours cascade).
-delete from public.shops where id::text like '5eed0000-%';
+delete from laundry.shops where id::text like '5eed0000-%';
 
 -- Shops, spread over ~2 km around the center (0.001° ≈ 110 m).
-insert into public.shops
+insert into laundry.shops
   (id, name, address, phone, location, has_self_service, has_dropoff, has_pickup_delivery, is_verified, is_busy)
 select v.id::uuid, v.name, v.address, v.phone,
        st_setsrid(st_makepoint(c.lng + v.dlng, c.lat + v.dlat), 4326)::geography,
@@ -34,7 +34,7 @@ from seed_center c,
 ) as v(id, name, address, phone, dlat, dlng, self_service, dropoff, pickup, busy);
 
 -- Services and prices: per kg, per load and per item.
-insert into public.services (shop_id, name, price, unit, min_quantity)
+insert into laundry.services (shop_id, name, price, unit, min_quantity)
 select v.shop_id::uuid, v.name, v.price, v.unit, v.min_qty
 from (values
   ('5eed0000-0000-4000-8000-000000000001', 'Wash-Dry-Fold',          25,  'kg',   3),
@@ -66,7 +66,7 @@ from (values
 
 -- Weekly hours. day_of_week 0 = Sunday … 6 = Saturday (Asia/Manila).
 -- close_time <= open_time means "closes after midnight"; open = close = 00:00 means 24 hours.
-insert into public.shop_hours (shop_id, day_of_week, open_time, close_time, is_closed)
+insert into laundry.shop_hours (shop_id, day_of_week, open_time, close_time, is_closed)
 select v.shop_id::uuid, d.dow, v.open_t::time, v.close_t::time,
        d.dow = any (v.closed_days)
 from (values
@@ -84,7 +84,7 @@ from (values
 cross join generate_series(0, 6) as d(dow);
 
 -- "Closed today" example: Lola Nena's is closed on whatever day the seed is run (Manila time).
-update public.shop_hours
+update laundry.shop_hours
 set is_closed = true
 where shop_id = '5eed0000-0000-4000-8000-000000000003'
   and day_of_week = extract(dow from now() at time zone 'Asia/Manila')::int;

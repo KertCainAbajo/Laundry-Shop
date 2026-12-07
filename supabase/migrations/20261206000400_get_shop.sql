@@ -1,7 +1,7 @@
 -- get_shop(shop_id): one verified shop in the same shape as nearby_shops (distance_m is null).
 -- Needed because PostgREST returns geography columns as WKB hex, not lat/lng.
 
-create or replace function public.get_shop(shop_id uuid)
+create or replace function laundry.get_shop(shop_id uuid)
 returns table (
   id uuid,
   name text,
@@ -23,7 +23,7 @@ returns table (
 language sql
 stable
 security invoker
-set search_path = public, extensions
+set search_path = laundry, extensions, public
 as $$
   select
     s.id,
@@ -59,4 +59,4 @@ as $$
     and s.is_verified;
 $$;
 
-grant execute on function public.get_shop(uuid) to anon, authenticated;
+grant execute on function laundry.get_shop(uuid) to anon, authenticated;

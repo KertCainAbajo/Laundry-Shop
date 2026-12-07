@@ -13,7 +13,9 @@ MapLibre GL via `react-map-gl/maplibre` · OpenFreeMap tiles · OpenRouteService
 ## Setup
 
 1. **Install:** `npm install`
-2. **Supabase (free plan):** create a project, then in **SQL Editor** run these files in order:
+2. **Supabase (free plan):** use a new project or an existing one — all tables and functions live
+   in their own `laundry` schema, so they won't clash with another app's tables in `public`.
+   In **SQL Editor** run these files in order:
    1. `supabase/migrations/20261206000100_schema.sql`
    2. `supabase/migrations/20261206000200_nearby_shops.sql`
    3. `supabase/migrations/20261206000300_rls.sql`
@@ -21,7 +23,11 @@ MapLibre GL via `react-map-gl/maplibre` · OpenFreeMap tiles · OpenRouteService
    5. `supabase/seed.sql` — 10 **sample** shops. Change the center point at the top of the file
       to your area first (and `DEFAULT_CENTER` in `lib/config.ts` to match).
 
-   With the Supabase CLI you can instead run `supabase db reset` (it runs migrations + seed).
+   Then go to **Project Settings → Data API → Exposed schemas**, add `laundry`, and save —
+   otherwise the app can't see the tables.
+
+   With the Supabase CLI you can instead run `supabase db reset` (it runs migrations + seed);
+   you still need to expose the `laundry` schema.
 3. **OpenRouteService key (free, no card):** sign up at <https://openrouteservice.org/dev/#/signup>.
 4. **Env:** copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `ORS_API_KEY`. `ORS_API_KEY` has no `NEXT_PUBLIC_`

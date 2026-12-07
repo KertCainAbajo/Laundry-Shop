@@ -5,7 +5,7 @@
 -- service flags, busy flag, services and weekly hours as JSON), which keeps us well inside
 -- the Supabase free-plan limits and gives the future mobile app the same single call.
 
-create or replace function public.nearby_shops(
+create or replace function laundry.nearby_shops(
   lat double precision,
   lng double precision,
   radius_m int default 3000
@@ -31,7 +31,7 @@ returns table (
 language sql
 stable
 security invoker
-set search_path = public, extensions
+set search_path = laundry, extensions, public
 as $$
   select
     s.id,
@@ -70,4 +70,4 @@ as $$
   limit 200;
 $$;
 
-grant execute on function public.nearby_shops(double precision, double precision, int) to anon, authenticated;
+grant execute on function laundry.nearby_shops(double precision, double precision, int) to anon, authenticated;
