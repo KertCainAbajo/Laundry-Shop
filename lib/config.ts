@@ -6,8 +6,8 @@ import type { LatLng } from "@/types";
  */
 export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 
-/** Shown when location is denied/unavailable. Placeholder: Sampaloc (U-Belt), Manila. Keep in sync with supabase/seed.sql. */
-export const DEFAULT_CENTER: LatLng = { lat: 14.6042, lng: 120.988 };
+/** Shown when location is denied/unavailable: downtown Davao City (v1 covers Davao only). Keep in sync with supabase/seed.sql. */
+export const DEFAULT_CENTER: LatLng = { lat: 7.0731, lng: 125.608 };
 
 /** ~1 km across on a phone. */
 export const DEFAULT_ZOOM = 15;

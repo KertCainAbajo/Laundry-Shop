@@ -7,7 +7,7 @@
 
 -- ======================= CHANGE ME: center of the sample shops =======================
 create temp table seed_center (lat double precision, lng double precision);
-insert into seed_center values (14.6042, 120.9880);  -- placeholder: Sampaloc (U-Belt), Manila
+insert into seed_center values (7.0731, 125.6080);  -- Davao City (Poblacion / downtown)
 -- =====================================================================================
 
 -- Re-runnable: remove earlier sample rows (services/hours cascade).
@@ -21,16 +21,16 @@ select v.id::uuid, v.name, v.address, v.phone,
        v.self_service, v.dropoff, v.pickup, true, v.busy
 from seed_center c,
 (values
-  ('5eed0000-0000-4000-8000-000000000001', 'Bubbles Wash & Fold (Sample)',        '12 Dapitan St, Sampaloc (sample address)',     '+63 900 000 0001',  0.0012,  0.0009, false, true,  true,  false),
-  ('5eed0000-0000-4000-8000-000000000002', 'SpinCycle Self-Service (Sample)',     '45 P. Noval St, Sampaloc (sample address)',    '+63 900 000 0002', -0.0018,  0.0025, true,  true,  false, false),
-  ('5eed0000-0000-4000-8000-000000000003', 'Lola Nena''s Laundry (Sample)',       '8 M. Dela Fuente St, Sampaloc (sample address)', '+63 900 000 0003',  0.0031, -0.0016, false, true,  false, false),
-  ('5eed0000-0000-4000-8000-000000000004', 'FreshFold Express (Sample)',          '210 España Blvd, Sampaloc (sample address)',   '+63 900 000 0004', -0.0027, -0.0030, false, true,  true,  true ),
-  ('5eed0000-0000-4000-8000-000000000005', 'Kuya Ben Labada (Sample)',            '3 Maceda St, Sampaloc (sample address)',       '+63 900 000 0005',  0.0058,  0.0041, false, true,  false, false),
-  ('5eed0000-0000-4000-8000-000000000006', 'Dorm Wash Hub 24/7 (Sample)',         '77 Lacson Ave, Sampaloc (sample address)',     '+63 900 000 0006', -0.0005, -0.0062, true,  true,  false, false),
-  ('5eed0000-0000-4000-8000-000000000007', 'Clean Corner Laundry (Sample)',       '19 Earnshaw St, Sampaloc (sample address)',    '+63 900 000 0007',  0.0089, -0.0074, false, true,  true,  false),
-  ('5eed0000-0000-4000-8000-000000000008', 'Suds & Duds (Sample)',                '5 Laong Laan Rd, Sampaloc (sample address)',   '+63 900 000 0008', -0.0094,  0.0068, false, true,  false, false),
-  ('5eed0000-0000-4000-8000-000000000009', 'AquaWash Laundry Center (Sample)',    '101 G. Tolentino St, Sampaloc (sample address)', '+63 900 000 0009',  0.0142,  0.0113, false, true,  true,  false),
-  ('5eed0000-0000-4000-8000-000000000010', 'Tipid Laba (Sample)',                 '28 Blumentritt Rd, Sampaloc (sample address)', '+63 900 000 0010', -0.0161, -0.0128, true,  true,  false, false)
+  ('5eed0000-0000-4000-8000-000000000001', 'Bubbles Wash & Fold (Sample)',        'E. Quirino Ave, Poblacion, Davao City (sample address)',     '+63 900 000 0001',  0.0012,  0.0009, false, true,  true,  false),
+  ('5eed0000-0000-4000-8000-000000000002', 'SpinCycle Self-Service (Sample)',     'C. Bangoy St, Poblacion, Davao City (sample address)',    '+63 900 000 0002', -0.0018,  0.0025, true,  true,  false, false),
+  ('5eed0000-0000-4000-8000-000000000003', 'Lola Nena''s Laundry (Sample)',       'Oriental St, Poblacion, Davao City (sample address)', '+63 900 000 0003',  0.0031, -0.0016, false, true,  false, false),
+  ('5eed0000-0000-4000-8000-000000000004', 'FreshFold Express (Sample)',          'Mt. Apo St, Poblacion, Davao City (sample address)',   '+63 900 000 0004', -0.0027, -0.0030, false, true,  true,  true ),
+  ('5eed0000-0000-4000-8000-000000000005', 'Kuya Ben Labada (Sample)',            'V. Mapa St, Poblacion, Davao City (sample address)',       '+63 900 000 0005',  0.0058,  0.0041, false, true,  false, false),
+  ('5eed0000-0000-4000-8000-000000000006', 'Dorm Wash Hub 24/7 (Sample)',         'Gen. Malvar St, Poblacion, Davao City (sample address)',     '+63 900 000 0006', -0.0005, -0.0062, true,  true,  false, false),
+  ('5eed0000-0000-4000-8000-000000000007', 'Clean Corner Laundry (Sample)',       'Turquoise St, Marfori Heights, Davao City (sample address)',    '+63 900 000 0007',  0.0089, -0.0074, false, true,  true,  false),
+  ('5eed0000-0000-4000-8000-000000000008', 'Suds & Duds (Sample)',                'S. Artiaga Ext, Roxas, Davao City (sample address)',   '+63 900 000 0008', -0.0094,  0.0068, false, true,  false, false),
+  ('5eed0000-0000-4000-8000-000000000009', 'AquaWash Laundry Center (Sample)',    'Loyola St, Agdao, Davao City (sample address)', '+63 900 000 0009',  0.0142,  0.0113, false, true,  true,  false),
+  ('5eed0000-0000-4000-8000-000000000010', 'Tipid Laba (Sample)',                 'Champaca St, Matina Crossing, Davao City (sample address)', '+63 900 000 0010', -0.0161, -0.0128, true,  true,  false, false)
 ) as v(id, name, address, phone, dlat, dlng, self_service, dropoff, pickup, busy);
 
 -- Services and prices: per kg, per load and per item.
