@@ -25,39 +25,72 @@ export function friendlyDbError(e: { code?: string; message: string }): Error {
 }
 import type { Service, ServiceUnit, Shop, ShopHours } from "@/types";
 
+import type { LocationQuality } from "@/types";
+
+/** What nearby_shops / get_shop return: one JSON object per shop plus its distance. */
 interface ShopRow {
+  shop: ShopJson;
+  distance_m: number | null;
+}
+
+interface ShopJson {
   id: string;
   name: string;
   address: string | null;
-  distance_m: number | null;
-  lat: number;
-  lng: number;
+  area?: string | null;
+  phone: string | null;
+  lat: number | null;
+  lng: number | null;
+  location_quality?: LocationQuality | null;
   avg_rating: number | string | null;
   review_count: number | null;
-  phone: string | null;
+  listed_rating?: number | string | null;
+  listed_review_count?: number | null;
+  rating_source?: string | null;
   photos: string[] | null;
   has_self_service: boolean | null;
   has_dropoff: boolean | null;
   has_pickup_delivery: boolean | null;
   is_busy: boolean | null;
+  hours_text?: string | null;
+  services_text?: string | null;
+  facebook_url?: string | null;
+  source?: string | null;
   services: Array<{ id: string; name: string; price: number | string; unit: ServiceUnit; min_quantity: number | string | null }> | null;
   hours: ShopHours[] | null;
 }
 
 const num = (v: number | string | null | undefined): number | null =>
   v == null || v === "" ? null : Number(v);
+const text = (v: string | null | undefined): string | null => (v && v.trim() ? v.trim() : null);
 
-export function mapShopRow(r: ShopRow): Shop {
+/** Before migration 20261207000200 the functions returned flat rows: accept both shapes. */
+type LegacyShopRow = ShopJson & { distance_m: number | null };
+
+export function mapShopRow(row: ShopRow | LegacyShopRow): Shop {
+  const r: ShopJson = "shop" in row && row.shop ? row.shop : (row as LegacyShopRow);
+  const lat = num(r.lat);
+  const lng = num(r.lng);
+  const mapped = lat != null && lng != null;
   return {
     id: r.id,
     name: r.name,
-    address: r.address,
-    phone: r.phone,
-    lat: Number(r.lat),
-    lng: Number(r.lng),
-    distance_m: num(r.distance_m),
+    address: text(r.address),
+    area: text(r.area),
+    phone: text(r.phone),
+    lat: mapped ? lat : null,
+    lng: mapped ? lng : null,
+    location_quality: mapped ? (r.location_quality === "approximate" ? "approximate" : "exact") : "missing",
+    distance_m: mapped ? num(row.distance_m) : null,
     avg_rating: num(r.avg_rating),
     review_count: r.review_count ?? 0,
+    listed_rating: num(r.listed_rating),
+    listed_review_count: r.listed_review_count ?? null,
+    rating_source: text(r.rating_source),
+    hours_text: text(r.hours_text),
+    services_text: text(r.services_text),
+    facebook_url: safeHttpUrl(r.facebook_url),
+    source: text(r.source),
     photos: r.photos ?? [],
     has_self_service: !!r.has_self_service,
     has_dropoff: r.has_dropoff ?? true,
@@ -74,6 +107,18 @@ export function mapShopRow(r: ShopRow): Shop {
     ),
     hours: (r.hours ?? []).map((h) => ({ ...h, is_closed: !!h.is_closed })),
   };
+}
+
+/** Only http(s) links leave the app (no javascript: or other schemes from data). */
+function safeHttpUrl(v: string | null | undefined): string | null {
+  const t = text(v);
+  if (!t) return null;
+  try {
+    const u = new URL(t);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
 export interface NearbyParams {

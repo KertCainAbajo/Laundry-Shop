@@ -8,11 +8,14 @@ import { cn } from "@/lib/utils";
 /** "Open · Closes 9 PM" / "Closed · Opens 7 AM" with a coloured dot. Computed in the browser (Manila time). */
 export function OpenBadge({
   hours,
+  hoursText,
   isBusy = false,
   className,
   compact = false,
 }: {
   hours: ShopHours[];
+  /** The listing's own hours text, shown when the weekly hours couldn't be read. */
+  hoursText?: string | null;
   isBusy?: boolean;
   className?: string;
   compact?: boolean;
@@ -23,6 +26,14 @@ export function OpenBadge({
   const [head, ...rest] = status.label.split(" · ");
   const busy = status.isOpen && isBusy;
   const unknown = hours.length === 0;
+  if (unknown && hoursText) {
+    return (
+      <span className={cn("inline-flex min-w-0 items-center gap-1.5 text-sm", className)}>
+        <span aria-hidden className="size-2 shrink-0 rounded-full bg-blue-600" />
+        <span className="truncate text-gray-700">Hours: {hoursText}</span>
+      </span>
+    );
+  }
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-sm", className)}>
       <span

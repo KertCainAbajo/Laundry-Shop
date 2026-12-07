@@ -10,12 +10,21 @@ const shop = (over: Partial<Shop>): Shop => ({
   id: "x",
   name: "Shop",
   address: null,
+  area: null,
   phone: null,
   lat: 0,
   lng: 0,
+  location_quality: "exact",
   distance_m: 100,
   avg_rating: null,
   review_count: 0,
+  listed_rating: null,
+  listed_review_count: null,
+  rating_source: null,
+  hours_text: null,
+  services_text: null,
+  facebook_url: null,
+  source: null,
   photos: [],
   has_self_service: false,
   has_dropoff: true,
@@ -63,5 +72,36 @@ describe("shop helpers", () => {
 
   it("shows per-kg price first", () => {
     expect(headlinePrice(pricey)?.price).toBe(35);
+  });
+});
+
+describe("listing filters (from services / hours text)", () => {
+  const noon = new Date("2026-12-07T04:00:00Z"); // 12:00 Manila
+  const listed = (over: Partial<Shop>) => shop({ hours: [], services: [], ...over });
+  const a = listed({ id: "a", name: "Suds", area: "Talomo", services_text: "Self-service, dry cleaning", phone: "0917 000 0000" });
+  const b = listed({ id: "b", name: "Bubbles", address: "Ruby St, Marfori", services_text: "Pickup & delivery; P20/kg", hours_text: "24 hours" });
+  const c = listed({ id: "c", name: "Clean Co", hours: allDay("00:00", "00:00") });
+  const d = listed({ id: "d", name: "No Pin", lat: null, lng: null, location_quality: "missing", distance_m: null });
+  const all = [a, b, c, d];
+  const ids = (f: Partial<typeof DEFAULT_FILTERS>) => filterShops(all, { ...DEFAULT_FILTERS, ...f }, noon).map((s) => s.id);
+
+  it("matches services text", () => {
+    expect(ids({ selfService: true })).toEqual(["a"]);
+    expect(ids({ dryClean: true })).toEqual(["a"]);
+    expect(ids({ pickup: true })).toEqual(["b"]);
+  });
+  it("matches open 24 hours from hours text or weekly hours", () => {
+    expect(ids({ open24: true })).toEqual(["b", "c"]);
+  });
+  it("matches has phone", () => {
+    expect(ids({ hasPhone: true })).toEqual(["a"]);
+  });
+  it("searches name, area and address", () => {
+    expect(ids({ q: "talomo" })).toEqual(["a"]);
+    expect(ids({ q: "marfori" })).toEqual(["b"]);
+    expect(ids({ q: "clean" })).toEqual(["c"]);
+  });
+  it("keeps shops without a location whatever the radius", () => {
+    expect(ids({ radius: 1000 })).toContain("d");
   });
 });

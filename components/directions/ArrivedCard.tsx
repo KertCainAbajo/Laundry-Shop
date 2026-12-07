@@ -21,7 +21,7 @@ export function ArrivedCard({ shop, onDone }: { shop: Shop; onDone: () => void }
           You&apos;ve arrived at {shop.name}
         </h2>
       </div>
-      <OpenBadge hours={shop.hours} isBusy={shop.is_busy} />
+      <OpenBadge hours={shop.hours} hoursText={shop.hours_text} isBusy={shop.is_busy} />
       <PriceList services={shop.services.slice(0, 4)} />
       <div className="flex flex-wrap gap-2">
         {shop.phone && (

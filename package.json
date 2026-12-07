@@ -15,8 +15,9 @@
     "prebuild": "npm run copy:worker",
     "postinstall": "node scripts/copy-maplibre-worker.mjs",
     "db:setup-sql": "node scripts/build-setup-sql.mjs",
-    "db:osm-sql": "node scripts/import-osm-shops.mjs",
-    "db:my-shops-sql": "node scripts/my-shops-sql.mjs"
+    "db:osm-sql": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-osm-shops.mjs",
+    "db:my-shops-sql": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/my-shops-sql.mjs",
+    "db:davao-sql": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-davao-json.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -16,6 +16,14 @@ export function formatDistance(meters: number): string {
   return `${Math.round(km)} km`;
 }
 
+/** Straight-line distance to a shop in km: "0.4 km", "2.5 km", "12 km" (never "0.0 km"). */
+export function formatKm(meters: number): string {
+  if (!Number.isFinite(meters) || meters < 0) return "—";
+  const km = meters / 1000;
+  if (km < 10) return `${Math.max(0.1, Math.round(km * 10) / 10).toFixed(1)} km`;
+  return `${Math.round(km)} km`;
+}
+
 /** "1 min", "8 min", "1 hr", "1 hr 5 min". Rounds up to the next minute (min. 1 min). */
 export function formatDuration(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "—";
@@ -71,4 +79,18 @@ export function formatClock(date: Date, timeZone = "Asia/Manila"): string {
 /** "4.5" for ratings. */
 export function formatRating(r: number | null): string | null {
   return r == null ? null : (Math.round(r * 10) / 10).toFixed(1);
+}
+
+/** A listing may hold several numbers: "+63 920 858 24 00;+63936 728 2366" → two numbers. */
+export function splitPhones(phone: string | null | undefined): string[] {
+  return (phone ?? "")
+    .split(/[;\/,]|\s{2,}|\bor\b/i)
+    .map((p) => p.trim())
+    .filter((p) => p.replace(/\D/g, "").length >= 7);
+}
+
+/** tel: link for one number: keeps digits and a leading +. */
+export function telHref(phone: string): string {
+  const t = phone.trim();
+  return `tel:${t.startsWith("+") ? "+" : ""}${t.replace(/\D/g, "")}`;
 }

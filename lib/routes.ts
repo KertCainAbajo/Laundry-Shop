@@ -35,3 +35,9 @@ export function googleMapsDirectionsUrl(dest: { lat: number; lng: number }, mode
   const travelmode = mode === "drive" ? "driving" : "walking";
   return `https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lng}&travelmode=${travelmode}`;
 }
+
+/** Google Maps search for a shop without coordinates (name + address) — a plain URL, no API key. */
+export function googleMapsSearchUrl(shop: { name: string; address?: string | null; area?: string | null }): string {
+  const q = [shop.name, shop.address, shop.area, "Davao City"].filter(Boolean).join(", ");
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+}

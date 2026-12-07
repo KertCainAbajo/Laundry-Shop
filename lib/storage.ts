@@ -11,8 +11,9 @@ export interface FavoriteShop {
   id: string;
   name: string;
   address: string | null;
-  lat: number;
-  lng: number;
+  /** null for shops listed without a location. */
+  lat: number | null;
+  lng: number | null;
   savedAt: number;
 }
 

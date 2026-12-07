@@ -6,8 +6,12 @@ import type { LatLng } from "@/types";
  */
 export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 
-/** Shown when location is denied/unavailable: downtown Davao City (v1 covers Davao only). Keep in sync with supabase/seed.sql. */
-export const DEFAULT_CENTER: LatLng = { lat: 7.0731, lng: 125.608 };
+/**
+ * Reference point when location is refused or unavailable (v1 covers Davao City only): the
+ * reference point of supabase/laundry_shops_davao.json, Ostrich St, Marfori Heights 2.
+ */
+export const DEFAULT_CENTER: LatLng = { lat: 7.07889, lng: 125.59953 };
+export const DEFAULT_CENTER_NAME = "Marfori Heights";
 
 /** ~1 km across on a phone. */
 export const DEFAULT_ZOOM = 15;

@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, ArrowLeft, ExternalLink, MapPin, Navigation, X } from "lucide-react";
-import type { RouteResult, RouteStep, Shop, TravelMode } from "@/types";
+import type { MappedShop, RouteResult, RouteStep, TravelMode } from "@/types";
 import { arrivalWarning } from "@/lib/arrival";
 import { formatDistance, formatDuration } from "@/lib/format";
 import { googleMapsDirectionsUrl } from "@/lib/routes";
@@ -27,7 +27,7 @@ export function DirectionsPanel({
   onClose,
   onStepClick,
 }: {
-  shop: Shop;
+  shop: MappedShop;
   originLabel: string;
   mode: TravelMode;
   onModeChange: (m: TravelMode) => void;
@@ -101,7 +101,7 @@ export function DirectionsPanel({
             )}
           </div>
         )}
-        <OpenBadge hours={shop.hours} isBusy={shop.is_busy} />
+        <OpenBadge hours={shop.hours} hoursText={shop.hours_text} isBusy={shop.is_busy} />
         {warning && (
           <p className="flex items-start gap-1.5 text-sm text-amber-800">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />

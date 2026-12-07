@@ -35,7 +35,7 @@ export function ShopCard({
       <span className="min-w-0 flex-1 space-y-1">
         <span className="block truncate font-semibold">{shop.name}</span>
         <ShopMeta shop={shop} />
-        <OpenBadge hours={shop.hours} isBusy={shop.is_busy} />
+        <OpenBadge hours={shop.hours} hoursText={shop.hours_text} isBusy={shop.is_busy} />
         <ServiceTags shop={shop} />
       </span>
       <ShopPhoto photos={shop.photos} name={shop.name} className="size-20 shrink-0 rounded-lg" />

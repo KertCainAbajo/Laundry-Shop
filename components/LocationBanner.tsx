@@ -4,7 +4,18 @@ import { MapPinOff } from "lucide-react";
 import type { GeoStatus } from "@/hooks/useGeolocation";
 
 /** Shown when location is denied/unavailable: default area + tap the map to set your location. */
-export function LocationBanner({ status, onRetry, manualSet }: { status: GeoStatus; onRetry: () => void; manualSet: boolean }) {
+export function LocationBanner({
+  status,
+  onRetry,
+  manualSet,
+  fallbackName,
+}: {
+  status: GeoStatus;
+  onRetry: () => void;
+  manualSet: boolean;
+  /** Where distances are measured from instead, e.g. "Marfori Heights". */
+  fallbackName: string;
+}) {
   return (
     <div role="status" className="pointer-events-auto flex items-start gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950 shadow-md ring-1 ring-amber-200">
       <MapPinOff className="mt-0.5 size-5 shrink-0" aria-hidden />
@@ -13,9 +24,7 @@ export function LocationBanner({ status, onRetry, manualSet }: { status: GeoStat
         <p>
           {manualSet
             ? "Using the spot you picked. Tap the map again to move it."
-            : status === "unsupported"
-              ? "Tap the map to set your location."
-              : "Or tap the map to set your location."}
+            : `Showing distances from ${fallbackName}. ${status === "unsupported" ? "Tap" : "Or tap"} the map to set your location.`}
         </p>
       </div>
       {status !== "unsupported" && (

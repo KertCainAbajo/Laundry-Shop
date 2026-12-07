@@ -1,8 +1,10 @@
 "use client";
 
-import { Info, Navigation, Phone } from "lucide-react";
+import { ExternalLink, Info, Map as MapIcon, Navigation, Phone } from "lucide-react";
 import Link from "next/link";
-import type { Shop } from "@/types";
+import { isMapped, type Shop } from "@/types";
+import { splitPhones, telHref } from "@/lib/format";
+import { googleMapsDirectionsUrl, googleMapsSearchUrl } from "@/lib/routes";
 import { directionsHref } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +13,10 @@ const base =
 export const primaryAction = cn(base, "bg-primary text-primary-foreground hover:bg-primary/90");
 export const secondaryAction = cn(base, "border bg-background text-primary hover:bg-primary/5");
 
-/** Directions · Call · (Details) */
+/**
+ * Directions · Call · Google Maps · Facebook · (Details).
+ * Shops listed without a location get no in-app directions; "Google Maps" then searches by name.
+ */
 export function ShopActions({
   shop,
   onDirections,
@@ -24,20 +29,37 @@ export function ShopActions({
   onDetails?: () => void;
   className?: string;
 }) {
+  const mapped = isMapped(shop);
+  const phone = splitPhones(shop.phone)[0];
+  const external = { target: "_blank", rel: "noopener noreferrer" } as const;
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
-      {onDirections ? (
-        <button type="button" className={primaryAction} onClick={onDirections}>
-          <Navigation className="size-4" aria-hidden /> Directions
-        </button>
-      ) : (
-        <Link className={primaryAction} href={directionsHref(shop.id)}>
-          <Navigation className="size-4" aria-hidden /> Directions
-        </Link>
-      )}
-      {shop.phone && (
-        <a className={secondaryAction} href={`tel:${shop.phone.replace(/[^\d+]/g, "")}`} aria-label={`Call ${shop.name}, ${shop.phone}`}>
+      {mapped &&
+        (onDirections ? (
+          <button type="button" className={primaryAction} onClick={onDirections}>
+            <Navigation className="size-4" aria-hidden /> Directions
+          </button>
+        ) : (
+          <Link className={primaryAction} href={directionsHref(shop.id)}>
+            <Navigation className="size-4" aria-hidden /> Directions
+          </Link>
+        ))}
+      {phone && (
+        <a className={mapped ? secondaryAction : primaryAction} href={telHref(phone)} aria-label={`Call ${shop.name}, ${phone}`}>
           <Phone className="size-4" aria-hidden /> Call
+        </a>
+      )}
+      <a
+        className={secondaryAction}
+        href={mapped ? googleMapsDirectionsUrl(shop, "walk") : googleMapsSearchUrl(shop)}
+        {...external}
+        aria-label={mapped ? `Directions to ${shop.name} in Google Maps (opens a new tab)` : `Search for ${shop.name} in Google Maps (opens a new tab)`}
+      >
+        <MapIcon className="size-4" aria-hidden /> Google Maps
+      </a>
+      {shop.facebook_url && (
+        <a className={secondaryAction} href={shop.facebook_url} {...external} aria-label={`${shop.name} on Facebook (opens a new tab)`}>
+          <ExternalLink className="size-4" aria-hidden /> Facebook
         </a>
       )}
       {onDetails && (

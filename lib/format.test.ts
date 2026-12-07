@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatDistance, formatDuration, formatPeso, formatPrice, formatTime12 } from "./format";
+import { formatDistance, formatDuration, formatKm, splitPhones, telHref, formatPeso, formatPrice, formatTime12 } from "./format";
+
+describe("formatKm", () => {
+  it("shows shop distances in km with one decimal", () => {
+    expect(formatKm(390)).toBe("0.4 km");
+    expect(formatKm(20)).toBe("0.1 km");
+    expect(formatKm(2549)).toBe("2.5 km");
+    expect(formatKm(12400)).toBe("12 km");
+  });
+});
 
 describe("formatDistance", () => {
   it("shows metres under 1 km", () => {
@@ -56,5 +65,18 @@ describe("prices and times", () => {
     expect(formatTime12("07:30:00")).toBe("7:30 AM");
     expect(formatTime12("00:00")).toBe("12 AM");
     expect(formatTime12("12:00")).toBe("12 PM");
+  });
+});
+
+describe("phones", () => {
+  it("splits listings with several numbers", () => {
+    expect(splitPhones("+63 920 858 24 00;+63936 728 2366")).toEqual(["+63 920 858 24 00", "+63936 728 2366"]);
+    expect(splitPhones("2874080")).toEqual(["2874080"]);
+    expect(splitPhones("")).toEqual([]);
+    expect(splitPhones("n/a")).toEqual([]);
+  });
+  it("builds tel: links", () => {
+    expect(telHref("+63 920 858 24 00")).toBe("tel:+639208582400");
+    expect(telHref("(082) 287-6504")).toBe("tel:0822876504");
   });
 });

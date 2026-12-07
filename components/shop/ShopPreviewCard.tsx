@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import type { Shop } from "@/types";
 import { OpenBadge } from "./OpenBadge";
 import { ShopActions } from "./ShopActions";
+import { OutdatedNote, ShopFacts } from "./ShopFacts";
 import { ShopMeta } from "./ShopMeta";
 import { ShopPhoto } from "./ShopPhoto";
 
@@ -16,7 +17,8 @@ export function ShopPreviewCard({
 }: {
   shop: Shop;
   onClose: () => void;
-  onDirections: () => void;
+  /** Absent for shops listed without a location. */
+  onDirections?: () => void;
   onDetails: () => void;
 }) {
   return (
@@ -39,8 +41,12 @@ export function ShopPreviewCard({
             </button>
           </div>
           <ShopMeta shop={shop} />
-          <OpenBadge hours={shop.hours} isBusy={shop.is_busy} />
+          <OpenBadge hours={shop.hours} hoursText={shop.hours_text} isBusy={shop.is_busy} />
         </div>
+      </div>
+      <div className="mt-2 max-h-[30dvh] space-y-2 overflow-y-auto">
+        <ShopFacts shop={shop} compact />
+        <OutdatedNote shop={shop} />
       </div>
       <ShopActions shop={shop} onDirections={onDirections} onDetails={onDetails} className="mt-3" />
     </section>

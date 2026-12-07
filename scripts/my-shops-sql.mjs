@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseHours } from "./lib/hours.mjs";
+import { parseHoursText } from "../lib/listing.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const IN = process.argv[2] ?? join(root, "supabase", "my_shops.csv");
@@ -51,17 +51,6 @@ const haversine = (a, b) => {
   const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
   return 2 * 6371000 * Math.asin(Math.sqrt(h));
 };
-
-/** "Mon-Sat 7:00-21:00", "Daily 07:00-22:00" → OSM style "Mo-Sa 07:00-21:00" for parseHours. */
-function normalizeHours(raw) {
-  const v = raw.trim();
-  if (!v) return "";
-  if (/^(24\/7|24 ?hours|open 24 hours)$/i.test(v)) return "24/7";
-  return v
-    .replace(/\b(daily|everyday|every day)\b/gi, "Mo-Su")
-    .replace(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?/gi, (d) => d.slice(0, 2)[0].toUpperCase() + d.slice(1, 2).toLowerCase())
-    .replace(/\b(\d):(\d\d)\b/g, "0$1:$2");
-}
 
 const PRICE_RE = /^(.+?)\s+(?:₱|php|p)?\s*(\d+(?:\.\d+)?)\s*\/\s*(kg|load|item)(?:\s+min(?:imum)?\.?\s*(\d+(?:\.\d+)?))?$/i;
 const yes = (v) => /^(y|yes|true|1|oo)$/i.test((v ?? "").trim());
@@ -99,7 +88,7 @@ rows.forEach((r, i) => {
     return;
   }
   const hoursRaw = col(r, "hours");
-  const hours = hoursRaw ? parseHours(normalizeHours(hoursRaw)) : null;
+  const hours = parseHoursText(hoursRaw);
   if (hoursRaw && !hours) errors.push(`Line ${line} (${name}): can't read hours "${hoursRaw}". Use e.g. "Mon-Sat 07:00-21:00; Sun 08:00-17:00"`);
   const services = [];
   for (const p of col(r, "prices").split(";").map((s) => s.trim()).filter(Boolean)) {

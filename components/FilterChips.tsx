@@ -5,12 +5,14 @@ import { ANY_RADIUS, RADIUS_OPTIONS, type RadiusOption, type ShopFilters } from 
 import { formatDistance } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const CHIPS: { key: "openNow" | "selfService" | "pickup" | "under30" | "ironing"; label: string }[] = [
+// Matched from both structured data and the listings' services / hours text (lib/shops.ts).
+const CHIPS: { key: "openNow" | "selfService" | "dryClean" | "pickup" | "open24" | "hasPhone"; label: string }[] = [
   { key: "openNow", label: "Open now" },
   { key: "selfService", label: "Self-service" },
+  { key: "dryClean", label: "Dry cleaning" },
   { key: "pickup", label: "Pickup & delivery" },
-  { key: "under30", label: "Under ₱30/kg" },
-  { key: "ironing", label: "Ironing" },
+  { key: "open24", label: "Open 24 hours" },
+  { key: "hasPhone", label: "Has phone number" },
 ];
 
 const chip =
@@ -55,7 +57,7 @@ export function FilterChips({
         >
           {RADIUS_OPTIONS.map((r) => (
             <option key={r} value={r}>
-              {r === ANY_RADIUS ? "Any distance" : `Within ${formatDistance(r)}`}
+              {r === ANY_RADIUS ? "All distances" : `Within ${formatDistance(r)}`}
             </option>
           ))}
         </select>

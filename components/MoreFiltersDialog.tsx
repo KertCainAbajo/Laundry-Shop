@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 
-type Draft = Pick<ShopFilters, "maxPerKg" | "dropoff" | "dryClean">;
+type Draft = Pick<ShopFilters, "maxPerKg" | "under30" | "dropoff" | "ironing">;
 
 export function MoreFiltersDialog({
   open,
@@ -33,7 +33,8 @@ export function MoreFiltersDialog({
 function MoreFiltersForm({ filters, onApply }: { filters: ShopFilters; onApply: (d: Draft) => void }) {
   const [max, setMax] = useState(filters.maxPerKg != null ? String(filters.maxPerKg) : "");
   const [dropoff, setDropoff] = useState(filters.dropoff);
-  const [dryClean, setDryClean] = useState(filters.dryClean);
+  const [under30, setUnder30] = useState(filters.under30);
+  const [ironing, setIroning] = useState(filters.ironing);
   const maxNum = Number(max);
   const valid = max === "" || (Number.isFinite(maxNum) && maxNum > 0);
 
@@ -43,7 +44,7 @@ function MoreFiltersForm({ filters, onApply }: { filters: ShopFilters; onApply: 
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return;
-        onApply({ maxPerKg: max === "" ? null : maxNum, dropoff, dryClean });
+        onApply({ maxPerKg: max === "" ? null : maxNum, under30, dropoff, ironing });
       }}
     >
       <DialogHeader>
@@ -70,14 +71,18 @@ function MoreFiltersForm({ filters, onApply }: { filters: ShopFilters; onApply: 
         <Switch id="f-dropoff" checked={dropoff} onCheckedChange={setDropoff} />
       </div>
       <div className="flex items-center justify-between gap-4">
-        <Label htmlFor="f-dry">Dry clean</Label>
-        <Switch id="f-dry" checked={dryClean} onCheckedChange={setDryClean} />
+        <Label htmlFor="f-u30">Under ₱30/kg</Label>
+        <Switch id="f-u30" checked={under30} onCheckedChange={setUnder30} />
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <Label htmlFor="f-iron">Ironing / pressing</Label>
+        <Switch id="f-iron" checked={ironing} onCheckedChange={setIroning} />
       </div>
       <DialogFooter>
         <Button
           type="button"
           variant="outline"
-          onClick={() => onApply({ maxPerKg: null, dropoff: false, dryClean: false })}
+          onClick={() => onApply({ maxPerKg: null, under30: false, dropoff: false, ironing: false })}
         >
           Reset
         </Button>

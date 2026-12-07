@@ -10,19 +10,23 @@ import Map, {
   type MapRef,
   type ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
-import type { LatLng, PinStatus, Shop, UserPosition } from "@/types";
+import type { ExpressionSpecification } from "maplibre-gl";
+import type { LatLng, MappedShop, PinStatus, Shop, UserPosition } from "@/types";
 import { CLUSTER_PINS, DEFAULT_ZOOM, MAP_ATTRIBUTION, MAP_STYLE_URL } from "@/lib/config";
 import { maplibregl } from "@/lib/maplibre";
 import { shopsToGeoJson } from "./geojson";
 import { addPinImages, hideBasemapPois } from "./pinImages";
 import { UserLocationDot } from "./UserLocationDot";
 
+/** pin-open, pin-closed-approx, … (see pinImages.ts). */
+const PIN_IMAGE: ExpressionSpecification = ["concat", "pin-", ["get", "status"], ["case", ["get", "approx"], "-approx", ""]];
+
 const SHOP_LAYERS = ["clusters", "shop-pins", "shop-pins-nearest", "shop-pins-active"];
 
 export interface LaundryMapProps {
   ref?: Ref<MapRef>;
   initialCenter: LatLng;
-  shops: Shop[];
+  shops: MappedShop[];
   statusOf: (shop: Shop) => PinStatus;
   selectedId: string | null;
   hoveredId: string | null;
@@ -165,7 +169,7 @@ export function LaundryMap({
           type="symbol"
           filter={["all", ["!", ["has", "point_count"]], ["!", ["in", ["get", "id"], ["literal", specialIds]]]]}
           layout={{
-            "icon-image": ["concat", "pin-", ["get", "status"]],
+            "icon-image": PIN_IMAGE,
             "icon-anchor": "bottom",
             // Smaller pins when zoomed out over the whole city, full size up close.
             "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.55, 13, 0.8, 15, 1],
@@ -185,7 +189,7 @@ export function LaundryMap({
           type="symbol"
           filter={["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], nearestId]]}
           layout={{
-            "icon-image": ["concat", "pin-", ["get", "status"]],
+            "icon-image": PIN_IMAGE,
             "icon-anchor": "bottom",
             "icon-size": 1.2,
             "icon-allow-overlap": true,
@@ -204,7 +208,7 @@ export function LaundryMap({
           type="symbol"
           filter={["all", ["!", ["has", "point_count"]], ["in", ["get", "id"], ["literal", activeIds]]]}
           layout={{
-            "icon-image": ["concat", "pin-", ["get", "status"]],
+            "icon-image": PIN_IMAGE,
             "icon-anchor": "bottom",
             "icon-size": ["case", ["==", ["get", "id"], selectedId ?? ""], 1.45, 1.25],
             "icon-allow-overlap": true,

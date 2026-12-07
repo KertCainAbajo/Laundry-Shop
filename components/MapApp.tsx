@@ -4,9 +4,10 @@ import { ArrowLeft, Heart } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import { RADIUS_OPTIONS, type LatLng, type RouteStep, type Shop, type TravelMode, type UserPosition } from "@/types";
+import { isMapped, RADIUS_OPTIONS, type LatLng, type MappedShop, type RouteStep, type Shop, type TravelMode, type UserPosition } from "@/types";
 import {
   DEFAULT_CENTER,
+  DEFAULT_CENTER_NAME,
   DEFAULT_ZOOM,
   ORS_ATTRIBUTION,
   OSRM_ATTRIBUTION,
@@ -17,7 +18,7 @@ import { boundsOf, haversine, latLngToTuple } from "@/lib/geo";
 import { countActiveFilters, DEFAULT_FILTERS, parseAt } from "@/lib/url-state";
 import { useSearchParams } from "next/navigation";
 import { filterShops, nearestOpenShop, pinStatus } from "@/lib/shops";
-import { formatDistance } from "@/lib/format";
+import { formatKm } from "@/lib/format";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useLiveNavigation } from "@/hooks/useLiveNavigation";
@@ -98,20 +99,29 @@ export function MapApp() {
   const allShops = useMemo(() => nearby.data ?? [], [nearby.data]);
   const shopsById = useMemo(() => new Map(allShops.map((s) => [s.id, s])), [allShops]);
 
+  // Shops with coordinates get a pin and a distance; the rest are listed under "Location not mapped".
+  const mappedShops = useMemo(() => allShops.filter(isMapped), [allShops]);
+  const unmappedShops = useMemo(() => allShops.filter((s) => !isMapped(s)), [allShops]);
+
   const visibleShops = useMemo(() => {
-    const list = filterShops(allShops, filters, nowDate);
+    const list = filterShops(mappedShops, filters, nowDate);
     if (!userPos) return list;
-    // Show distance from *you*, even after "Search this area".
+    // Straight-line (Haversine) distance from *you*, even after "Search this area".
     return list
       .map((s) => ({ ...s, distance_m: haversine(userPos, s) }))
       .sort((a, b) => (a.distance_m ?? 0) - (b.distance_m ?? 0));
-  }, [allShops, filters, nowDate, userPos]);
+  }, [mappedShops, filters, nowDate, userPos]);
+
+  const visibleUnmapped = useMemo(
+    () => filterShops(unmappedShops, filters, nowDate).sort((a, b) => a.name.localeCompare(b.name)),
+    [unmappedShops, filters, nowDate],
+  );
 
   // visibleShops is sorted nearest first (from you, or from the map centre without location).
   const nearestPin = useMemo(() => {
     const s = visibleShops[0];
     if (!s) return null;
-    return { id: s.id, label: s.distance_m != null ? `Nearest · ${formatDistance(s.distance_m)}` : "Nearest" };
+    return { id: s.id, label: s.distance_m != null ? `Nearest · ${formatKm(s.distance_m)}` : "Nearest" };
   }, [visibleShops]);
 
   const minuteKey = Math.floor(nowDate.getTime() / 60_000);
@@ -123,7 +133,9 @@ export function MapApp() {
   // ---- Directions -----------------------------------------------------------------------
   const dirShopKnown = directions ? shopsById.get(directions.shopId) : undefined;
   const dirShopQuery = useShop(directions?.shopId ?? null, dirShopKnown);
-  const dirShop = dirShopKnown ?? dirShopQuery.data ?? null;
+  const dirShopAny = dirShopKnown ?? dirShopQuery.data ?? null;
+  /** Directions need coordinates: a shop listed without a location can't be routed to. */
+  const dirShop = dirShopAny && isMapped(dirShopAny) ? dirShopAny : null;
   const mode: TravelMode = directions?.mode ?? "walk";
   const origin: LatLng | null = routeOrigin ?? userPos;
 
@@ -161,7 +173,7 @@ export function MapApp() {
   useEffect(() => {
     if (!mapLoaded || flewToUser.current || directions || !nearby.data) return;
     flewToUser.current = true;
-    const pts = nearby.data.map((s) => latLngToTuple(s));
+    const pts = nearby.data.filter(isMapped).map((s) => latLngToTuple(s));
     if (userPos && userInArea) pts.push(latLngToTuple(userPos));
     const map = mapRef.current;
     if (!map || pts.length === 0) return;
@@ -210,7 +222,7 @@ export function MapApp() {
     (id: string, opts: { fly?: boolean; details?: boolean } = {}) => {
       setSelectedId(id);
       const shop = shopsById.get(id);
-      if (opts.fly && shop) flyTo(shop, 16);
+      if (opts.fly && shop && isMapped(shop)) flyTo(shop, 16);
       if (isDesktop || opts.details) {
         setPanelView("details");
         if (!isDesktop) setSheetSnap("full");
@@ -228,7 +240,7 @@ export function MapApp() {
   }, []);
 
   const startDirections = useCallback(
-    (shop: Shop) => {
+    (shop: MappedShop) => {
       setRouteOrigin(null);
       setLive(false);
       setSelectedId(shop.id);
@@ -302,7 +314,7 @@ export function MapApp() {
   };
 
   const nearestOpen = () => {
-    const pool = userPos ? allShops.map((s) => ({ ...s, distance_m: haversine(userPos, s) })) : allShops;
+    const pool = userPos ? mappedShops.map((s) => ({ ...s, distance_m: haversine(userPos, s) })) : mappedShops;
     const shop = nearestOpenShop(pool, nowDate);
     if (!shop) {
       flashNotice("No open shops nearby right now. Try a bigger radius.");
@@ -328,7 +340,8 @@ export function MapApp() {
   // ---- Derived UI bits ------------------------------------------------------------------
   const activeFilterCount = countActiveFilters(filters) + (filters.q ? 1 : 0);
   const nextRadius = RADIUS_OPTIONS.find((r) => r > filters.radius) ?? null;
-  const moreCount = (filters.maxPerKg != null ? 1 : 0) + (filters.dropoff ? 1 : 0) + (filters.dryClean ? 1 : 0);
+  const moreCount =
+    (filters.maxPerKg != null ? 1 : 0) + (filters.dropoff ? 1 : 0) + (filters.under30 ? 1 : 0) + (filters.ironing ? 1 : 0);
   // While we're still finding the user's location, show "loading", not "turn on location".
   const routeError = !origin ? (geoSettled ? NO_ORIGIN : null) : (route.error ?? dirShopQuery.error ?? null);
   const straightLineM = origin && dirShop ? haversine(origin, dirShop) : null;
@@ -372,6 +385,8 @@ export function MapApp() {
   const list = (
     <ShopList
       shops={visibleShops}
+      unmapped={visibleUnmapped}
+      distanceFrom={userPos ? null : DEFAULT_CENTER_NAME}
       loading={!center || (nearby.isPending && nearby.fetchStatus !== "idle")}
       error={nearby.error}
       radius={filters.radius}
@@ -405,7 +420,17 @@ export function MapApp() {
 
   const directionsLoading = directions && !dirShop && (
     <div className="space-y-3 p-4" aria-busy="true">
-      {dirShopQuery.error || (dirShopQuery.isFetched && !dirShopQuery.data) ? (
+      {dirShopAny && !dirShop ? (
+        <>
+          <p className="text-sm">
+            <strong>{dirShopAny.name}</strong> is listed without a map location, so directions aren&apos;t available.
+            Call ahead to ask where it is.
+          </p>
+          <button type="button" className="rounded-full border px-3 py-1.5 text-sm" onClick={closeDirections}>
+            Back to the map
+          </button>
+        </>
+      ) : dirShopQuery.error || (dirShopQuery.isFetched && !dirShopQuery.data) ? (
         <>
           <p className="text-sm">That shop couldn&apos;t be found.</p>
           <button type="button" className="rounded-full border px-3 py-1.5 text-sm" onClick={closeDirections}>
@@ -430,7 +455,10 @@ export function MapApp() {
       >
         <ArrowLeft className="size-4" aria-hidden /> Back to list
       </button>
-      <ShopDetails shop={selectedShop} onDirections={() => startDirections(selectedShop)} />
+      <ShopDetails
+        shop={selectedShop}
+        onDirections={isMapped(selectedShop) ? () => startDirections(selectedShop) : undefined}
+      />
     </div>
   );
 
@@ -502,7 +530,9 @@ export function MapApp() {
 
   const banners = (
     <>
-      {locationOff && !live && <LocationBanner status={geo.status} onRetry={geo.request} manualSet={!!manualLocation} />}
+      {locationOff && !live && (
+        <LocationBanner status={geo.status} onRetry={geo.request} manualSet={!!manualLocation} fallbackName={DEFAULT_CENTER_NAME} />
+      )}
       {userPos && !userInArea && !live && (
         <p role="status" className="pointer-events-auto rounded-xl bg-sky-50 px-3 py-2 text-sm text-sky-950 shadow-md ring-1 ring-sky-200">
           Laundry Shop Finder covers <strong>{SERVICE_AREA_NAME}</strong> for now — showing shops there.
@@ -543,7 +573,7 @@ export function MapApp() {
           )}
           {!live && !directions && (
             <div className="pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
-              <NearestOpenButton onClick={nearestOpen} disabled={allShops.length === 0} />
+              <NearestOpenButton onClick={nearestOpen} disabled={mappedShops.length === 0} />
             </div>
           )}
           {liveOverlays}
@@ -563,7 +593,7 @@ export function MapApp() {
     : panelView === "details" && selectedShop
       ? selectedShop.name
       : nearby.data
-        ? `${visibleShops.length} laundry ${visibleShops.length === 1 ? "shop" : "shops"} nearby`
+        ? `${visibleShops.length + visibleUnmapped.length} laundry ${visibleShops.length + visibleUnmapped.length === 1 ? "shop" : "shops"}`
         : "Laundry shops nearby";
 
   return (
@@ -590,7 +620,7 @@ export function MapApp() {
 
       {!live && !showPreview && sheetSnap === "peek" && (
         <div className="pointer-events-none absolute inset-x-3 z-10 flex items-end justify-between" style={{ bottom: 116 }}>
-          {!directions ? <NearestOpenButton onClick={nearestOpen} disabled={allShops.length === 0} /> : <span />}
+          {!directions ? <NearestOpenButton onClick={nearestOpen} disabled={mappedShops.length === 0} /> : <span />}
           <MyLocationButton onClick={goToMyLocation} active={!!geo.position} />
         </div>
       )}
@@ -600,7 +630,7 @@ export function MapApp() {
           <ShopPreviewCard
             shop={selectedShop}
             onClose={clearSelection}
-            onDirections={() => startDirections(selectedShop)}
+            onDirections={isMapped(selectedShop) ? () => startDirections(selectedShop) : undefined}
             onDetails={() => selectShop(selectedShop.id, { details: true })}
           />
         </div>

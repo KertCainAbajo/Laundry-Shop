@@ -1,12 +1,12 @@
 "use client";
 
-import { MapPin, Phone } from "lucide-react";
 import type { Shop } from "@/types";
 import { HoursTable } from "./HoursTable";
 import { FavoriteButton } from "./FavoriteButton";
 import { OpenBadge } from "./OpenBadge";
 import { PriceList } from "./PriceList";
 import { ShopActions } from "./ShopActions";
+import { OutdatedNote, ShopFacts } from "./ShopFacts";
 import { ServiceTags, ShopMeta } from "./ShopMeta";
 import { ShopPhoto } from "./ShopPhoto";
 
@@ -44,38 +44,31 @@ export function ShopDetails({
           <FavoriteButton shop={shop} />
         </div>
         <ShopMeta shop={shop} />
-        <OpenBadge hours={shop.hours} isBusy={shop.is_busy} />
+        <OpenBadge hours={shop.hours} hoursText={shop.hours_text} isBusy={shop.is_busy} />
         <ServiceTags shop={shop} />
       </header>
 
       <ShopActions shop={shop} onDirections={onDirections} />
 
-      <section className="space-y-2 text-sm">
-        {shop.address && (
-          <p className="flex gap-2">
-            <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-            <span>{shop.address}</span>
-          </p>
-        )}
-        {shop.phone && (
-          <p className="flex gap-2">
-            <Phone className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-            <a className="text-primary underline-offset-2 hover:underline" href={`tel:${shop.phone.replace(/[^\d+]/g, "")}`}>
-              {shop.phone}
-            </a>
-          </p>
-        )}
-      </section>
+      <OutdatedNote shop={shop} />
 
-      <section className="space-y-2">
-        <h3 className="font-semibold">Services &amp; prices</h3>
-        <PriceList services={shop.services} />
-      </section>
+      <ShopFacts shop={shop} />
 
-      <section className="space-y-2">
-        <h3 className="font-semibold">Hours</h3>
-        <HoursTable hours={shop.hours} />
-      </section>
+      {shop.services.length > 0 && (
+        <section className="space-y-2">
+          <h3 className="font-semibold">Services &amp; prices</h3>
+          <PriceList services={shop.services} />
+          {shop.services_text && <p className="text-sm text-muted-foreground">As listed: {shop.services_text}</p>}
+        </section>
+      )}
+
+      {shop.hours.length > 0 && (
+        <section className="space-y-2">
+          <h3 className="font-semibold">Hours</h3>
+          <HoursTable hours={shop.hours} />
+          {shop.hours_text && <p className="text-sm text-muted-foreground">As listed: {shop.hours_text}</p>}
+        </section>
+      )}
     </article>
   );
 }

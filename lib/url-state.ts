@@ -7,6 +7,8 @@ type Params = Pick<URLSearchParams, "get">;
 export const DEFAULT_FILTERS: ShopFilters = {
   q: "",
   openNow: false,
+  open24: false,
+  hasPhone: false,
   selfService: false,
   pickup: false,
   under30: false,
@@ -19,6 +21,8 @@ export const DEFAULT_FILTERS: ShopFilters = {
 
 const FLAGS = {
   openNow: "open",
+  open24: "h24",
+  hasPhone: "phone",
   selfService: "self",
   pickup: "pickup",
   under30: "u30",
