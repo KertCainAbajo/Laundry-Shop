@@ -17,7 +17,7 @@ import { shopsToGeoJson } from "./geojson";
 import { addPinImages, hideBasemapPois } from "./pinImages";
 import { UserLocationDot } from "./UserLocationDot";
 
-const SHOP_LAYERS = ["clusters", "shop-pins", "shop-pins-active"];
+const SHOP_LAYERS = ["clusters", "shop-pins", "shop-pins-nearest", "shop-pins-active"];
 
 export interface LaundryMapProps {
   ref?: Ref<MapRef>;
@@ -26,6 +26,8 @@ export interface LaundryMapProps {
   statusOf: (shop: Shop) => PinStatus;
   selectedId: string | null;
   hoveredId: string | null;
+  /** The nearest shop: always drawn full size with a label like "Nearest · 110 m". */
+  nearest?: { id: string; label: string } | null;
   user: UserPosition | null;
   /** Extra attribution while a route is shown (e.g. © openrouteservice.org). */
   extraAttribution?: string | null;
@@ -46,6 +48,7 @@ export function LaundryMap({
   statusOf,
   selectedId,
   hoveredId,
+  nearest = null,
   user,
   extraAttribution,
   attributionPosition = "bottom-right",
@@ -57,6 +60,9 @@ export function LaundryMap({
 }: LaundryMapProps) {
   const data = useMemo(() => shopsToGeoJson(shops, statusOf), [shops, statusOf]);
   const activeIds = useMemo(() => [selectedId, hoveredId].filter((x): x is string => !!x), [selectedId, hoveredId]);
+  // Shops drawn by a special layer below are left out of the plain pin layer.
+  const specialIds = useMemo(() => (nearest ? [...activeIds, nearest.id] : activeIds), [activeIds, nearest]);
+  const nearestId = nearest && !activeIds.includes(nearest.id) ? nearest.id : "";
 
   const handleLoad = useCallback(
     async (e: { target: MaplibreMap }) => {
@@ -157,7 +163,7 @@ export function LaundryMap({
         <Layer
           id="shop-pins"
           type="symbol"
-          filter={["all", ["!", ["has", "point_count"]], ["!", ["in", ["get", "id"], ["literal", activeIds]]]]}
+          filter={["all", ["!", ["has", "point_count"]], ["!", ["in", ["get", "id"], ["literal", specialIds]]]]}
           layout={{
             "icon-image": ["concat", "pin-", ["get", "status"]],
             "icon-anchor": "bottom",
@@ -172,6 +178,25 @@ export function LaundryMap({
             "text-optional": true,
           }}
           paint={{ "text-color": "#1f2937", "text-halo-color": "#ffffff", "text-halo-width": 1.5 }}
+        />
+        {/* Nearest shop: full size at every zoom and labelled, so it stands out among the rest. */}
+        <Layer
+          id="shop-pins-nearest"
+          type="symbol"
+          filter={["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], nearestId]]}
+          layout={{
+            "icon-image": ["concat", "pin-", ["get", "status"]],
+            "icon-anchor": "bottom",
+            "icon-size": 1.2,
+            "icon-allow-overlap": true,
+            "text-field": nearest?.label ?? "",
+            "text-font": ["Noto Sans Bold"],
+            "text-size": 12,
+            "text-anchor": "top",
+            "text-offset": [0, 0.2],
+            "text-allow-overlap": true,
+          }}
+          paint={{ "text-color": "#1d4ed8", "text-halo-color": "#ffffff", "text-halo-width": 2 }}
         />
         {/* Selected / hovered pin: bigger, on top, always labelled. */}
         <Layer

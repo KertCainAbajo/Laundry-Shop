@@ -17,6 +17,7 @@ import { boundsOf, haversine, latLngToTuple } from "@/lib/geo";
 import { countActiveFilters, DEFAULT_FILTERS, parseAt } from "@/lib/url-state";
 import { useSearchParams } from "next/navigation";
 import { filterShops, nearestOpenShop, pinStatus } from "@/lib/shops";
+import { formatDistance } from "@/lib/format";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useLiveNavigation } from "@/hooks/useLiveNavigation";
@@ -105,6 +106,13 @@ export function MapApp() {
       .map((s) => ({ ...s, distance_m: haversine(userPos, s) }))
       .sort((a, b) => (a.distance_m ?? 0) - (b.distance_m ?? 0));
   }, [allShops, filters, nowDate, userPos]);
+
+  // visibleShops is sorted nearest first (from you, or from the map centre without location).
+  const nearestPin = useMemo(() => {
+    const s = visibleShops[0];
+    if (!s) return null;
+    return { id: s.id, label: s.distance_m != null ? `Nearest · ${formatDistance(s.distance_m)}` : "Nearest" };
+  }, [visibleShops]);
 
   const minuteKey = Math.floor(nowDate.getTime() / 60_000);
   const statusOf = useCallback(
@@ -442,6 +450,7 @@ export function MapApp() {
       statusOf={statusOf}
       selectedId={directions?.shopId ?? selectedId}
       hoveredId={hoveredId}
+      nearest={directions ? null : nearestPin}
       user={shownUser}
       extraAttribution={extraAttribution}
       attributionPosition={isDesktop ? "bottom-right" : "top-right"}
