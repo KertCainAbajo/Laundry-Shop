@@ -20,11 +20,11 @@ MapLibre GL via `react-map-gl/maplibre` · OpenFreeMap tiles · OpenRouteService
    2. `supabase/migrations/20261206000200_nearby_shops.sql`
    3. `supabase/migrations/20261206000300_rls.sql`
    4. `supabase/migrations/20261206000400_get_shop.sql`
-   5. `supabase/seed.sql` — 10 **sample** shops. Change the center point at the top of the file
-      to your area first (and `DEFAULT_CENTER` in `lib/config.ts` to match).
-
-   6. *(Real shops)* `supabase/osm_davao_shops.sql` — the **155 laundry shops in Davao City already
-      mapped in OpenStreetMap** (it removes the sample shops). Refresh it with `npm run db:osm-sql`.
+   5. `supabase/migrations/20261207000100_nearby_shops_wider.sql` (search all of Davao, up to 1000 shops)
+   6. `supabase/osm_davao_shops.sql` — the **157 laundry shops in Davao City already mapped in
+      OpenStreetMap** (it removes the sample shops). Refresh it with `npm run db:osm-sql`.
+   7. `supabase/my_shops.sql` — shops you know yourself; see "Adding shops you know" below.
+   8. *(Optional, testing only)* `supabase/seed.sql` — 10 made-up **sample** shops.
 
    Then go to **Project Settings → Data API → Exposed schemas**, add `laundry`, and save —
    otherwise the app can't see the tables.
@@ -83,3 +83,15 @@ use **Drift 80 m off route** to test automatic re-routing. It is not rendered in
   OSM has names and pins but rarely prices or hours: those shops show a **blue pin** ("Hours not
   listed") until hours are added. Re-running the file adds new shops and keeps existing ones.
 - Pin colours: green = open, orange = busy, grey = closed, blue = hours not listed.
+
+### Adding shops you know
+
+1. Open `supabase/my_shops.csv` (VS Code or Excel; save as CSV) and add one line per shop.
+   Only `name`, `lat`, `lng` are needed. To get lat/lng: on <https://www.openstreetmap.org>
+   right-click the shop's spot → **Show address** → the numbers at the top (e.g. `7.07310, 125.60800`).
+2. Run `npm run db:my-shops-sql` — it checks every line and tells you what to fix.
+3. Paste `supabase/my_shops.sql` into Supabase → SQL Editor → Run. Re-run after every CSV change
+   (it replaces the shops from the CSV, so edits and deletions work).
+
+Even better for everyone: add the shop to OpenStreetMap itself (free account), then
+`npm run db:osm-sql` picks it up.

@@ -1,0 +1,2 @@
+name,lat,lng,address,phone,hours,prices,self_service,pickup_delivery
+# Example Laundry (lines starting with # are skipped — copy this line and remove the #),7.07310,125.60800,"123 Sample St, Poblacion, Davao City",0917 000 0000,Mon-Sat 07:00-21:00; Sun 08:00-17:00,Wash-Dry-Fold 25/kg min 3; Ironing 15/item; Comforter 150/item,no,yes

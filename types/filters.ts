@@ -1,5 +1,5 @@
-/** 20 km = "Any distance": covers the whole service area (the RPC clamps at 20 km). */
-export const ANY_RADIUS = 20000;
+/** 30 km = "Any distance": the whole service area (lib/config.ts SERVICE_AREA_RADIUS_M; the RPC clamps at 30 km). */
+export const ANY_RADIUS = 30000;
 export const RADIUS_OPTIONS = [500, 1000, 3000, 5000, ANY_RADIUS] as const;
 export type RadiusOption = (typeof RADIUS_OPTIONS)[number];
 

@@ -18,7 +18,7 @@ export const DEFAULT_ZOOM = 15;
  */
 export const CLUSTER_PINS = false;
 /** Open with every shop in the area pinned ("Any distance"); radius chips narrow it down. */
-export const DEFAULT_RADIUS_M = 20000;
+export const DEFAULT_RADIUS_M = 30000;
 
 /** v1 covers Davao City only. Outside this circle the app shows Davao shops anyway. */
 export const SERVICE_AREA_NAME = "Davao City";
