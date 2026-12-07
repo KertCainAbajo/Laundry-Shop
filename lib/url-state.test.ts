@@ -13,7 +13,7 @@ describe("filters in the URL", () => {
   });
   it("ignores bad values", () => {
     const f = parseFilters(new URLSearchParams("r=1234&maxkg=-5&open=yes"));
-    expect(f.radius).toBe(1000);
+    expect(f.radius).toBe(20000);
     expect(f.maxPerKg).toBeNull();
     expect(f.openNow).toBe(false);
   });

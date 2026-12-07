@@ -1,7 +1,7 @@
 "use client";
 
 import { SlidersHorizontal } from "lucide-react";
-import { RADIUS_OPTIONS, type RadiusOption, type ShopFilters } from "@/types";
+import { ANY_RADIUS, RADIUS_OPTIONS, type RadiusOption, type ShopFilters } from "@/types";
 import { formatDistance } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +55,7 @@ export function FilterChips({
         >
           {RADIUS_OPTIONS.map((r) => (
             <option key={r} value={r}>
-              Within {formatDistance(r)}
+              {r === ANY_RADIUS ? "Any distance" : `Within ${formatDistance(r)}`}
             </option>
           ))}
         </select>

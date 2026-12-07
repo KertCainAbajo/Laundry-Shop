@@ -5,7 +5,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { RADIUS_OPTIONS, type LatLng, type RouteStep, type Shop, type TravelMode, type UserPosition } from "@/types";
-import { DEFAULT_CENTER, DEFAULT_ZOOM, ORS_ATTRIBUTION, OSRM_ATTRIBUTION } from "@/lib/config";
+import {
+  DEFAULT_CENTER,
+  DEFAULT_ZOOM,
+  ORS_ATTRIBUTION,
+  OSRM_ATTRIBUTION,
+  SERVICE_AREA_NAME,
+  SERVICE_AREA_RADIUS_M,
+} from "@/lib/config";
 import { boundsOf, haversine, latLngToTuple } from "@/lib/geo";
 import { countActiveFilters, DEFAULT_FILTERS, parseAt } from "@/lib/url-state";
 import { useSearchParams } from "next/navigation";
@@ -74,8 +81,11 @@ export function MapApp() {
   const userPos: UserPosition | null = geo.position ?? manualLocation;
   const geoSettled = geo.status !== "idle" && geo.status !== "locating";
   const locationOff = !geo.position && geoSettled;
-  /** Where we search: explicit (search area / saved place) → you → default area once we know location is off. */
-  const center = searchCenter ?? userPos ?? (geoSettled ? DEFAULT_CENTER : null);
+  /** v1 is Davao-only: if you're outside the service area we still search Davao. */
+  const userInArea = !!userPos && haversine(userPos, DEFAULT_CENTER) <= SERVICE_AREA_RADIUS_M;
+  /** Where we search: explicit (search area / saved place) → you (in Davao) → Davao center. */
+  const center =
+    searchCenter ?? (userInArea ? userPos : userPos || geoSettled ? DEFAULT_CENTER : null);
 
   const flashNotice = useCallback((msg: string) => {
     setNotice(msg);
@@ -139,11 +149,24 @@ export function MapApp() {
     flewToUser.current = true; // don't jump away from the saved place when GPS arrives
     mapRef.current?.jumpTo({ center: [initialAt.lng, initialAt.lat], zoom: DEFAULT_ZOOM });
   }, [mapLoaded, initialAt]);
+  // On open: once shops load, fit the map so every pin (and you, if you're in Davao) is visible.
   useEffect(() => {
-    if (!mapLoaded || !geo.position || flewToUser.current || directions) return;
+    if (!mapLoaded || flewToUser.current || directions || !nearby.data) return;
     flewToUser.current = true;
-    mapRef.current?.flyTo({ center: [geo.position.lng, geo.position.lat], zoom: DEFAULT_ZOOM, duration: 900 });
-  }, [mapLoaded, geo.position, directions]);
+    const pts = nearby.data.map((s) => latLngToTuple(s));
+    if (userPos && userInArea) pts.push(latLngToTuple(userPos));
+    const map = mapRef.current;
+    if (!map || pts.length === 0) return;
+    if (pts.length === 1) {
+      map.flyTo({ center: pts[0], zoom: DEFAULT_ZOOM, duration: 900 });
+      return;
+    }
+    map.fitBounds(boundsOf(pts), {
+      padding: isDesktop ? 60 : { top: 140, bottom: 140, left: 30, right: 30 },
+      maxZoom: 16,
+      duration: 900,
+    });
+  }, [mapLoaded, nearby.data, directions, userPos, userInArea, isDesktop]);
 
   const routeKey = routeData ? `${directions?.shopId}:${mode}:${route.dataUpdatedAt}` : null;
   const fittedKey = useRef<string | null>(null);
@@ -255,7 +278,7 @@ export function MapApp() {
     !live &&
     !!pannedCenter &&
     !!center &&
-    haversine(pannedCenter, center) > Math.max(250, filters.radius * 0.35);
+    haversine(pannedCenter, center) > Math.max(250, Math.min(filters.radius, 3000) * 0.35);
 
   const searchThisArea = () => {
     if (!pannedCenter) return;
@@ -471,6 +494,11 @@ export function MapApp() {
   const banners = (
     <>
       {locationOff && !live && <LocationBanner status={geo.status} onRetry={geo.request} manualSet={!!manualLocation} />}
+      {userPos && !userInArea && !live && (
+        <p role="status" className="pointer-events-auto rounded-xl bg-sky-50 px-3 py-2 text-sm text-sky-950 shadow-md ring-1 ring-sky-200">
+          Laundry Shop Finder covers <strong>{SERVICE_AREA_NAME}</strong> for now — showing shops there.
+        </p>
+      )}
       {notice && (
         <p role="status" className="pointer-events-auto rounded-full bg-gray-900 px-4 py-2 text-center text-sm text-white shadow-lg">
           {notice}

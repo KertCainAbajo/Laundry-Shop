@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, SearchX } from "lucide-react";
-import type { Shop } from "@/types";
+import { ANY_RADIUS, type Shop } from "@/types";
 import { formatDistance } from "@/lib/format";
 import { ShopCard, ShopCardSkeleton } from "./shop/ShopCard";
 
@@ -59,7 +59,9 @@ export function ShopList({
         <p className="font-medium">
           {hasFilters
             ? "No shops match these filters."
-            : `No laundry shops within ${formatDistance(radius)} — try a bigger radius`}
+            : radius >= ANY_RADIUS
+              ? "No laundry shops listed in this area yet."
+              : `No laundry shops within ${formatDistance(radius)} — try a bigger radius`}
         </p>
         <div className="flex justify-center gap-2">
           {hasFilters && (

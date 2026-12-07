@@ -11,7 +11,12 @@ export const DEFAULT_CENTER: LatLng = { lat: 7.0731, lng: 125.608 };
 
 /** ~1 km across on a phone. */
 export const DEFAULT_ZOOM = 15;
-export const DEFAULT_RADIUS_M = 1000;
+/** Open with every shop in the area pinned ("Any distance"); radius chips narrow it down. */
+export const DEFAULT_RADIUS_M = 20000;
+
+/** v1 covers Davao City only. Outside this circle the app shows Davao shops anyway. */
+export const SERVICE_AREA_NAME = "Davao City";
+export const SERVICE_AREA_RADIUS_M = 30000;
 
 export const TIME_ZONE = "Asia/Manila";
 
