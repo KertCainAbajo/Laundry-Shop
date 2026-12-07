@@ -11,7 +11,7 @@ import Map, {
   type ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import type { LatLng, PinStatus, Shop, UserPosition } from "@/types";
-import { DEFAULT_ZOOM, MAP_ATTRIBUTION, MAP_STYLE_URL } from "@/lib/config";
+import { CLUSTER_PINS, DEFAULT_ZOOM, MAP_ATTRIBUTION, MAP_STYLE_URL } from "@/lib/config";
 import { maplibregl } from "@/lib/maplibre";
 import { shopsToGeoJson } from "./geojson";
 import { addPinImages, hideBasemapPois } from "./pinImages";
@@ -129,7 +129,7 @@ export function LaundryMap({
         customAttribution={customAttribution}
       />
 
-      <Source id="shops" type="geojson" data={data} cluster clusterRadius={48} clusterMaxZoom={14} promoteId="id">
+      <Source id="shops" type="geojson" data={data} cluster={CLUSTER_PINS} clusterRadius={48} clusterMaxZoom={14} promoteId="id">
         <Layer
           id="clusters"
           type="circle"
@@ -161,6 +161,8 @@ export function LaundryMap({
           layout={{
             "icon-image": ["concat", "pin-", ["get", "status"]],
             "icon-anchor": "bottom",
+            // Smaller pins when zoomed out over the whole city, full size up close.
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.55, 13, 0.8, 15, 1],
             "icon-allow-overlap": true,
             "text-field": ["step", ["zoom"], "", 14, ["get", "label"]],
             "text-font": ["Noto Sans Bold"],

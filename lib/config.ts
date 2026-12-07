@@ -11,6 +11,12 @@ export const DEFAULT_CENTER: LatLng = { lat: 7.0731, lng: 125.608 };
 
 /** ~1 km across on a phone. */
 export const DEFAULT_ZOOM = 15;
+
+/**
+ * Group nearby pins into numbered circles? Off: every shop gets its own pin at every zoom
+ * (pins shrink when zoomed out). Turn on if the number of shops grows into the thousands.
+ */
+export const CLUSTER_PINS = false;
 /** Open with every shop in the area pinned ("Any distance"); radius chips narrow it down. */
 export const DEFAULT_RADIUS_M = 20000;
 

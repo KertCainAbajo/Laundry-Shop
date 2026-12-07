@@ -22,11 +22,16 @@ export function OpenBadge({
   const status = openStatus(hours, now);
   const [head, ...rest] = status.label.split(" · ");
   const busy = status.isOpen && isBusy;
+  const unknown = hours.length === 0;
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-sm", className)}>
       <span
         aria-hidden
-        className={cn("size-2 shrink-0 rounded-full", busy ? "bg-orange-500" : status.isOpen ? "bg-green-600" : "bg-gray-400")}
+        className={cn(
+          "size-2 shrink-0 rounded-full",
+          // Same colours as the map pins (components/map/pinImages.ts).
+          busy ? "bg-orange-500" : status.isOpen ? "bg-green-600" : unknown ? "bg-blue-600" : "bg-gray-400",
+        )}
       />
       <span className={cn("font-medium", busy ? "text-orange-700" : status.isOpen ? "text-green-700" : "text-gray-700")}>
         {busy ? "Busy" : head}
