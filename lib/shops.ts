@@ -19,6 +19,7 @@ export const hasDryClean = (shop: Shop) => shop.services.some((s) => DRY_CLEAN.t
 
 /** Pin colour: orange = busy (and open), green = open, gray = closed. */
 export function pinStatus(shop: Shop, now: Date): PinStatus {
+  if (!shop.hours.length) return "unknown";
   if (!isOpenAt(shop.hours, now)) return "closed";
   return shop.is_busy ? "busy" : "open";
 }

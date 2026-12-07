@@ -58,6 +58,7 @@ describe("shop helpers", () => {
     expect(pinStatus(cheap, noon)).toBe("open");
     expect(pinStatus(cheap, night)).toBe("closed");
     expect(pinStatus({ ...cheap, is_busy: true }, noon)).toBe("busy");
+    expect(pinStatus({ ...cheap, hours: [] }, noon)).toBe("unknown");
   });
 
   it("shows per-kg price first", () => {

@@ -5,6 +5,7 @@ export const PIN_COLORS: Record<PinStatus, string> = {
   open: "#16a34a", // green-600
   closed: "#6b7280", // gray-500
   busy: "#ea580c", // orange-600
+  unknown: "#2563eb", // blue-600: hours not listed
 };
 
 /** Teardrop pin with a washing-machine glyph. 48×60 px drawn at pixelRatio 2 → 24×30 CSS px. */
@@ -28,7 +29,7 @@ function loadSvg(svg: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Register pin-open / pin-closed / pin-busy on the map (idempotent). */
+/** Register pin-open / pin-closed / pin-busy / pin-unknown on the map (idempotent). */
 export async function addPinImages(map: MaplibreMap): Promise<void> {
   await Promise.all(
     (Object.keys(PIN_COLORS) as PinStatus[]).map(async (status) => {

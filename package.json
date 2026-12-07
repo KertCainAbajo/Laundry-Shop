@@ -14,7 +14,8 @@
     "predev": "npm run copy:worker",
     "prebuild": "npm run copy:worker",
     "postinstall": "node scripts/copy-maplibre-worker.mjs",
-    "db:setup-sql": "node scripts/build-setup-sql.mjs"
+    "db:setup-sql": "node scripts/build-setup-sql.mjs",
+    "db:osm-sql": "node scripts/import-osm-shops.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

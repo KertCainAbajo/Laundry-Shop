@@ -36,4 +36,5 @@ export interface Shop {
   hours: ShopHours[];
 }
 
-export type PinStatus = "open" | "closed" | "busy";
+/** "unknown" = the shop has no hours listed yet (e.g. imported from OpenStreetMap). */
+export type PinStatus = "open" | "closed" | "busy" | "unknown";
