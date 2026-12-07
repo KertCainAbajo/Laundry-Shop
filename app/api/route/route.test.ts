@@ -45,7 +45,7 @@ describe("POST /api/route", () => {
     expect(json.route.distance_m).toBe(763.4);
     expect(json.route.steps).toHaveLength(3);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://api.openrouteservice.org/v2/directions/foot-walking/geojson");
+    expect(url).toBe("https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson");
     expect((init.headers as Record<string, string>).Authorization).toBe("test-key");
     expect(JSON.parse(init.body as string).coordinates).toEqual([
       [120.98, 14.6],
@@ -89,5 +89,16 @@ describe("POST /api/route", () => {
     for (let i = 0; i < 31; i++) last = await POST(req(i));
     expect(last!.status).toBe(429);
     expect((await last!.json()).error.code).toBe("rate_limited");
+  });
+});
+
+describe("POST /api/route placeholder key", () => {
+  it("treats the .env.example placeholder as missing", async () => {
+    vi.resetModules();
+    vi.stubEnv("ORS_API_KEY", "your-openrouteservice-key");
+    const { POST } = await import("./route");
+    const res = await POST(body(valid));
+    expect((await res.json()).error.code).toBe("missing_key");
+    vi.unstubAllEnvs();
   });
 });

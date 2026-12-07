@@ -7,7 +7,7 @@ import { directionsHref } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
 
 const base =
-  "inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "disabled:cursor-not-allowed disabled:opacity-50 inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 export const primaryAction = cn(base, "bg-primary text-primary-foreground hover:bg-primary/90");
 export const secondaryAction = cn(base, "border bg-background text-primary hover:bg-primary/5");
 

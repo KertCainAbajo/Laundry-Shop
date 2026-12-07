@@ -2,7 +2,9 @@
 import type { LngLatTuple, RouteRequest, RouteResult, RouteStep, TravelMode } from "@/types";
 import { RoutingError, type RoutingProvider } from "./types";
 
-export const ORS_BASE_URL = "https://api.openrouteservice.org/v2/directions";
+// api.openrouteservice.org was shut down in Nov 2026 (HTTP 410) in favour of api.heigit.org.
+// Existing ORS keys work on the new host.
+export const ORS_BASE_URL = "https://api.heigit.org/openrouteservice/v2/directions";
 export const ORS_PROFILE: Record<TravelMode, string> = { walk: "foot-walking", drive: "driving-car" };
 
 /** ORS instruction type 10 = arrive at destination. */

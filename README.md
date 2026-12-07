@@ -28,7 +28,7 @@ MapLibre GL via `react-map-gl/maplibre` · OpenFreeMap tiles · OpenRouteService
 
    With the Supabase CLI you can instead run `supabase db reset` (it runs migrations + seed);
    you still need to expose the `laundry` schema.
-3. **OpenRouteService key (free, no card):** sign up at <https://openrouteservice.org/dev/#/signup>.
+3. **OpenRouteService key:** sign up at <https://openrouteservice.org/dev/#/signup> (run by HeiGIT; the API now lives at `api.heigit.org`). Check the free quota on <https://account.heigit.org/info/plans>.
 4. **Env:** copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `ORS_API_KEY`. `ORS_API_KEY` has no `NEXT_PUBLIC_`
    prefix, so it stays on the server and never reaches the browser.
